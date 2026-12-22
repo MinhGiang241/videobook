@@ -2,20 +2,91 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #0b0f19;
+  color: #e2e8f0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+
+/* Ant Design Pagination Dark Mode Styles */
+.ant-pagination,
+.ant-pagination-total-text,
+.ant-pagination-item,
+.ant-pagination-item a,
+.ant-pagination-jump-prev,
+.ant-pagination-jump-next,
+.ant-pagination-prev,
+.ant-pagination-next,
+.ant-pagination-options {
+  color: #f8fafc !important;
+}
+
+.ant-pagination-item {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+.ant-pagination-item a {
+  color: #f8fafc !important;
+}
+
+.ant-pagination-item-active {
+  background-color: #10b981 !important;
+  border-color: #10b981 !important;
+}
+
+.ant-pagination-item-active a {
+  color: #ffffff !important;
+}
+
+.ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination-next .ant-pagination-item-link,
+.ant-pagination-jump-prev .ant-pagination-item-link,
+.ant-pagination-jump-next .ant-pagination-item-link {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.ant-pagination-options .ant-select-selector,
+.ant-pagination-options .ant-pagination-options-quick-jumper input {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.ant-pagination-options-quick-jumper {
+  color: #f8fafc !important;
 }

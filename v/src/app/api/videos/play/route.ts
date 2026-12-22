@@ -35,24 +35,42 @@ export async function GET() {
     await Video.updateMany(
       {
         Disk: "F",
-        Folder: "n",
+        Folder: "b",
       },
       [
         {
           $set: {
             Type: ".mp4",
+
             Name: {
               $replaceOne: {
                 input: "$Name",
-                find: ".mkv",
+                find: ".ts",
                 replacement: ".mp4",
               },
             },
+
             Path: {
               $replaceOne: {
-                input: "$Path",
-                find: ".mkv",
-                replacement: ".mp4",
+                input: {
+                  $replaceOne: {
+                    input: "$Path",
+                    find: ".mkv",
+                    replacement: ".mp4",
+                  },
+                },
+                find: "F:",
+                replacement: "I:",
+              },
+            },
+
+            Disk: "I",
+
+            DirectoryName: {
+              $replaceOne: {
+                input: "$DirectoryName",
+                find: "F:",
+                replacement: "I:",
               },
             },
           },

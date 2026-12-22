@@ -7,7 +7,7 @@ import { Video } from "@/interface/data";
 import { GetProps, Input, Pagination, Select, Spin } from "antd";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast/headless";
+import toast from "react-hot-toast";
 import VideoCard from "./components/VideoCard";
 import SkeletonImage from "antd/es/skeleton/Image";
 
@@ -48,7 +48,7 @@ export default function Home() {
         ];
         setFolders(op);
       } else {
-        toast.error(result?.data?.error);
+        toast.error(result?.data?.error ?? "Có lỗi xảy ra");
       }
       setOpLoading(false);
     } catch (e: any) {
@@ -78,12 +78,13 @@ export default function Home() {
         setTotal(result?.data?.total ?? 0);
         setList(result?.data?.list ?? []);
       } else {
-        toast.error(result?.data?.error);
+        toast.error(result?.data?.error ?? "Có lỗi xảy ra");
       }
     } catch (e: any) {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     getOptions();
     getVideoList();
@@ -132,42 +133,15 @@ export default function Home() {
   };
 
   const options = [
-    {
-      value: "Name",
-      label: "Name",
-    },
-    {
-      value: "Size",
-      label: "Size",
-    },
-    {
-      value: "CreatedAt",
-      label: "CreatedAt",
-    },
-    {
-      value: "Path",
-      label: "Path",
-    },
-    {
-      value: "LastAccessTime",
-      label: "LastAccessTime",
-    },
-    {
-      value: "Duration",
-      label: "Duration",
-    },
-    {
-      value: "Width",
-      label: "Width",
-    },
-    {
-      value: "Height",
-      label: "Height",
-    },
-    {
-      value: "Random",
-      label: "Random",
-    },
+    { value: "Name", label: "Name" },
+    { value: "Size", label: "Size" },
+    { value: "CreatedAt", label: "CreatedAt" },
+    { value: "Path", label: "Path" },
+    { value: "LastAccessTime", label: "LastAccessTime" },
+    { value: "Duration", label: "Duration" },
+    { value: "Width", label: "Width" },
+    { value: "Height", label: "Height" },
+    { value: "Random", label: "Random" },
   ];
 
   const orders = [
@@ -176,97 +150,135 @@ export default function Home() {
   ];
 
   const disks = [
-    { value: "", label: "All" },
-    { value: "I", label: "I" },
-    { value: "G", label: "G" },
-    { value: "H", label: "H" },
-    { value: "F", label: "F" },
-    { value: "D", label: "D" },
+    { value: "", label: "All Disks" },
+    { value: "I", label: "Disk I" },
+    { value: "G", label: "Disk G" },
+    { value: "H", label: "Disk H" },
+    { value: "F", label: "Disk F" },
+    { value: "D", label: "Disk D" },
   ];
 
   return (
-    <div className=" w-full min-h-80 flex justify-center items-center flex-col mt-7 mx-8 max-w-[1224px]">
+    <div className="w-full flex justify-center items-center flex-col mx-auto max-w-[1400px] animate-fade-in py-6">
       {folders.map((a: any) => a.Value)}
-      <div className="max-w-[700px] w-full mb-7 flex gap-2">
-        <Search
-          allowClear
-          placeholder="input search text"
-          onSearch={onSearch}
-          enterButton
-        />
-        <Select
-          value={sort}
-          onChange={onSortChange}
-          showSearch
-          style={{ width: 300 }}
-          placeholder="Sorted By"
-          optionFilterProp="label"
-          options={options}
-        />
-        <Select
-          value={order}
-          onChange={onOrderChange}
-          showSearch
-          style={{ width: 170 }}
-          placeholder="Order"
-          optionFilterProp="label"
-          options={orders}
-        />
-        <Select
-          value={disk}
-          onChange={onDiskChange}
-          showSearch
-          style={{ width: 170 }}
-          placeholder="disk"
-          optionFilterProp="label"
-          options={disks}
-        />
 
-        {!oploading && (
-          <Select
-            value={folder}
-            onChange={onFolderChange}
-            showSearch
-            style={{ width: 370 }}
-            placeholder="folder"
-            optionFilterProp="label"
-            options={folders}
+      {/* Search & Filter Toolbar */}
+      <div className="w-full bg-slate-900/80 backdrop-blur-md border border-slate-800 p-5 rounded-2xl shadow-xl shadow-black/30 mb-8 flex flex-wrap items-end gap-4">
+        <div className="flex flex-col gap-1.5 flex-1 min-w-[260px]">
+          <span className="text-xs text-white mb-0.5 font-semibold">Tìm kiếm</span>
+          <Search
+            allowClear
+            placeholder="Tìm kiếm video theo tên, đường dẫn..."
+            onSearch={onSearch}
+            enterButton="Tìm kiếm"
+            size="large"
+            className="w-full custom-search"
           />
-        )}
-      </div>
-      <Pagination
-        current={page}
-        pageSizeOptions={[2, 4, 8, 12, 20, 40, 100, 200]}
-        pageSize={limit}
-        showSizeChanger
-        onShowSizeChange={onShowSizeChange}
-        onChange={onPageChange}
-        defaultCurrent={1}
-        showTotal={(total, range) =>
-          `${range[0]}-${range[1]} of ${total} items`
-        }
-        showQuickJumper
-        total={total}
-      />
-      <div className="h-5" />
+        </div>
 
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-white mb-0.5 font-semibold">Sắp xếp</span>
+            <Select
+              value={sort}
+              onChange={onSortChange}
+              showSearch
+              style={{ width: 170 }}
+              placeholder="Sorted By"
+              optionFilterProp="label"
+              options={options}
+              size="large"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-white mb-0.5 font-semibold">Thứ tự</span>
+            <Select
+              value={order}
+              onChange={onOrderChange}
+              showSearch
+              style={{ width: 150 }}
+              placeholder="Order"
+              optionFilterProp="label"
+              options={orders}
+              size="large"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-white mb-0.5 font-semibold">Ổ đĩa</span>
+            <Select
+              value={disk}
+              onChange={onDiskChange}
+              showSearch
+              style={{ width: 130 }}
+              placeholder="Disk"
+              optionFilterProp="label"
+              options={disks}
+              size="large"
+            />
+          </div>
+
+          {!oploading && (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs text-white mb-0.5 font-semibold">Thư mục</span>
+              <Select
+                value={folder}
+                onChange={onFolderChange}
+                showSearch
+                style={{ width: 240 }}
+                placeholder="Folder"
+                optionFilterProp="label"
+                options={folders}
+                size="large"
+              />
+            </div>
+          )}
+      </div>
+
+      {/* Top Pagination */}
+      <div className="w-full flex justify-between items-center mb-6 bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
+        <div className="text-sm font-medium text-slate-300 px-2">
+          Tổng số: <span className="text-emerald-400 font-bold">{total}</span> video
+        </div>
+        <Pagination
+          current={page}
+          pageSizeOptions={[2, 4, 8, 12, 20, 40, 100, 200]}
+          pageSize={limit}
+          showSizeChanger
+          onShowSizeChange={onShowSizeChange}
+          onChange={onPageChange}
+          defaultCurrent={1}
+          showTotal={(total, range) => `${range[0]}-${range[1]} của ${total}`}
+          showQuickJumper
+          total={total}
+          className="dark-pagination"
+        />
+      </div>
+
+      {/* Content Grid / Skeleton */}
       {loading ? (
-        <div className="grid grid-cols-4 mb-5 w-full gap-x-3 gap-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8 w-full">
           {Array.from({ length: limit }).map((_, i) => (
             <div
-              className="grid place-items-center w-full h-[216px] bg-white rounded-lg overflow-clip shadow-md shadow-slate-950 "
+              className="flex flex-col w-full h-[280px] bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg p-4 animate-pulse justify-between"
               key={i}
             >
-              <SkeletonImage
-                // rootClassName="w-full h-[200px]"
-                key={i}
-                active={loading}
-              />
+              <div className="w-full h-36 bg-slate-800 rounded-lg mb-4" />
+              <div className="space-y-2">
+                <div className="h-4 bg-slate-800 rounded w-3/4" />
+                <div className="h-4 bg-slate-800 rounded w-1/2" />
+              </div>
             </div>
           ))}
         </div>
+      ) : list.length === 0 ? (
+        <div className="w-full py-20 flex flex-col items-center justify-center bg-slate-900/40 border border-slate-800 rounded-2xl">
+          <div className="text-4xl mb-3">📭</div>
+          <div className="text-lg font-semibold text-slate-300">Không tìm thấy video nào</div>
+          <p className="text-sm text-slate-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc</p>
+        </div>
       ) : (
-        <div className="grid grid-cols-4 mb-5 w-full gap-x-3 gap-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8 w-full">
           {list.map((t, i) => (
             <VideoCard
               setThumbnailVersion={setThumbnailVersion}
@@ -280,20 +292,21 @@ export default function Home() {
         </div>
       )}
 
-      <Pagination
-        current={page}
-        pageSizeOptions={[2, 4, 8, 12, 20, 40, 100, 200]}
-        pageSize={limit}
-        showSizeChanger
-        onShowSizeChange={onShowSizeChange}
-        onChange={onPageChange}
-        defaultCurrent={1}
-        showTotal={(total, range) =>
-          `${range[0]}-${range[1]} of ${total} items`
-        }
-        showQuickJumper
-        total={total}
-      />
+      {/* Bottom Pagination */}
+      <div className="w-full flex justify-end items-center mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+        <Pagination
+          current={page}
+          pageSizeOptions={[2, 4, 8, 12, 20, 40, 100, 200]}
+          pageSize={limit}
+          showSizeChanger
+          onShowSizeChange={onShowSizeChange}
+          onChange={onPageChange}
+          defaultCurrent={1}
+          showTotal={(total, range) => `${range[0]}-${range[1]} của ${total}`}
+          showQuickJumper
+          total={total}
+        />
+      </div>
     </div>
   );
 }

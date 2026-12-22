@@ -21,11 +21,9 @@ function DropDownItem({
   danger?: boolean;
 }) {
   return (
-    <>
-      <Button type="text" onClick={onClick}>
-        <div className={danger ? `text-red-600` : ""}>{text}</div>
-      </Button>
-    </>
+    <Button type="text" onClick={onClick} className="w-full text-left flex items-center px-3 py-1.5 hover:bg-slate-800 rounded-md transition-colors">
+      <div className={danger ? "text-red-400 font-medium" : "text-slate-200 font-medium"}>{text}</div>
+    </Button>
   );
 }
 
@@ -78,14 +76,14 @@ function VideoCard({
 
   return (
     <>
-      <Tooltip trigger={"hover"} title={item.Name}>
-        <div className="w-full bg-white rounded-lg overflow-clip shadow-md shadow-slate-950 select-text cursor-pointer">
-          <div className="h-32 w-full relative">
-            <div className="rounded-sm bottom-1 right-1 bg-black/40 text-white z-10 absolute text-xs font-semibold px-2 py-1">
-              {formatDuration(item.Duration ?? 0)}
+      <Tooltip trigger={"hover"} title={item.Name} placement="top">
+        <div className="group bg-slate-900/90 border border-slate-800/80 hover:border-emerald-500/50 rounded-xl overflow-hidden shadow-lg shadow-black/40 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-300 transform hover:-translate-y-1 select-text cursor-pointer flex flex-col w-full">
+          <div className="h-44 w-full relative overflow-hidden bg-slate-950">
+            <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md text-emerald-300 border border-emerald-500/20 z-10 text-xs font-bold px-2.5 py-1 rounded-md shadow-md flex items-center gap-1">
+              <span>{formatDuration(item.Duration ?? 0)}</span>
             </div>
             <Image
-              objectFit="fit"
+              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               src={
                 !item.ImagePath
                   ? "https://unsplash.it/640/640"
@@ -95,35 +93,46 @@ function VideoCard({
               loading="lazy"
               fill
             />
-            <div className="absolute z-100 text-white bg-black p-1 rounded-br-xl font-semibold">
-              {item.Disk}
+            <div className="absolute top-2 left-2 z-20 text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-500/90 text-white shadow-lg shadow-emerald-900/50 backdrop-blur-sm">
+              Disk {item.Disk}
             </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
           </div>
-          <div className="px-3 py-2 text-start text-xs font-thin">
-            <div className="select-text h-[52px] overflow-hidden ">
-              <span
-                onClick={(e: any) => {
-                  e.stopPropagation();
-                  navigator.clipboard.writeText(item.Name ?? "");
-                  toast("copy thành công");
-                }}
-                className="select-text text-sm font-semibold text-blue-800"
+
+          <div className="p-4 flex flex-col justify-between flex-1">
+            <div className="mb-3">
+              <div className="text-xs font-medium text-slate-400 mb-1 flex items-center justify-between">
+                <span 
+                  onClick={(e: any) => {
+                    e.stopPropagation();
+                    navigator.clipboard.writeText(item.Name ?? "");
+                    toast.success("Đã copy tên video!");
+                  }}
+                  className="cursor-pointer text-emerald-400 hover:text-emerald-300 font-semibold transition-colors flex items-center gap-1"
+                  title="Click to copy name"
+                >
+                  📋 Copy Name
+                </span>
+                <span className="text-slate-500 truncate max-w-[140px]">{item.DirectoryName}</span>
+              </div>
+              <Link 
+                href={`/details?id=${item._id}`}
+                className="text-sm font-semibold text-slate-100 hover:text-emerald-400 line-clamp-2 leading-snug transition-colors block"
               >
-                Name
-              </span>
-              : <Link href={`/details?id=${item._id}`}>{item.Name}</Link>
+                {item.Name}
+              </Link>
             </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-sm font-semibold text-blue-800">
-                  Size:
+
+            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+              <div className="text-xs text-slate-400 font-medium">
+                <span className="text-emerald-400 font-bold">
+                  {Intl.NumberFormat("vi-VN", {
+                    maximumFractionDigits: 2,
+                  }).format((item?.Size ?? 0) / (1024 * 1024))}
                 </span>{" "}
-                {Intl.NumberFormat("vi-VN", {
-                  maximumFractionDigits: 3,
-                }).format((item?.Size ?? 0) / (1024 * 2))}
                 MB
               </div>
-              <div className="flex">
+              <div className="flex items-center gap-1.5">
                 <Button
                   type="primary"
                   onClick={(e) => {
@@ -132,12 +141,14 @@ function VideoCard({
                     openVideo(item.Path);
                   }}
                   size="small"
+                  className="bg-emerald-600 hover:bg-emerald-500 border-none font-semibold text-white shadow-sm flex items-center gap-1 h-7 px-2.5 rounded-md"
                 >
                   Play
                 </Button>
                 <Button
-                  className="ml-1 text-blue-800 bg-yellow-700"
-                  onClick={() => {
+                  className="bg-amber-600 hover:bg-amber-500 border-none text-white font-semibold flex items-center gap-1 h-7 px-2.5 rounded-md shadow-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setActive(item._id);
                     setIndex(2);
                   }}
@@ -146,7 +157,12 @@ function VideoCard({
                   Image
                 </Button>
                 <Dropdown menu={{ items }} trigger={["click"]}>
-                  <Button type="text" icon={<MoreOutlined />} />
+                  <Button 
+                    type="text" 
+                    icon={<MoreOutlined className="text-slate-300 text-base" />} 
+                    className="hover:bg-slate-800 text-slate-300 w-7 h-7 flex items-center justify-center rounded-md"
+                    onClick={(e) => e.stopPropagation()}
+                  />
                 </Dropdown>
               </div>
             </div>

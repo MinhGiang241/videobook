@@ -23,7 +23,7 @@ function BaseModal({
   title,
   width,
   className,
-  centered,
+  centered = true,
   offPadding,
 }: BaseModalProps) {
   const [keyModal, setKeyModal] = useState<number>(Date.now());
@@ -40,25 +40,22 @@ function BaseModal({
       centered={centered}
       key={keyModal}
       destroyOnClose
-      className={` rounded-lg  ${className}`}
+      className={`rounded-2xl overflow-hidden shadow-2xl ${className ?? ""}`}
       onCancel={onCancel}
       footer={<div />}
       open={open}
       onOk={onOk}
-      width={width ?? 1000}
+      width={width ?? 800}
+      modalRender={(node) => (
+        <div className="bg-[#0f172a] text-slate-100 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl shadow-black/80 animate-fade-in">
+          {node}
+        </div>
+      )}
     >
-      <div
-        className={` ${
-          offPadding ? "" : "px-6 py-5"
-        } w-full  relative rounded-lg text-m_neutral_900`}
-      >
-        <div
-          className={`w-full ${
-            offPadding ? "" : "px-2 rounded-lg"
-          }  flex flex-col items-center `}
-        >
+      <div className={`${offPadding ? "" : "px-8 py-6"} w-full relative text-slate-100`}>
+        <div className={`w-full ${offPadding ? "" : "rounded-xl"} flex flex-col items-center`}>
           {title && (
-            <div className="text-2xl font-bold my-4 w-full justify-center text-center">
+            <div className="text-2xl font-black mb-6 w-full text-center bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
               <p>{title}</p>
             </div>
           )}

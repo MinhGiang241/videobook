@@ -25,5 +25,12 @@ export default function VideoPlayer({ src }: { src: string }) {
     }
   }, [src]);
 
-  return <video src={src} controls width={800} />;
+  return (
+    <video 
+      ref={videoRef}
+      src={src} 
+      controls 
+      className="w-full max-w-[900px] h-auto rounded-xl shadow-2xl bg-black aspect-video object-contain" 
+    />
+  );
 }

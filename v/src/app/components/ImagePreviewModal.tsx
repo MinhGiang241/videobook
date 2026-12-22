@@ -46,7 +46,7 @@ export default function ImagePreviewModal({
       } else if (res.data?.success) {
         setImage(res.data?.data);
       } else {
-        toast.error(res.data?.error);
+        toast.error(res.data?.error ?? "Có lỗi xảy ra");
       }
 
       setLoading(false);
@@ -74,7 +74,7 @@ export default function ImagePreviewModal({
         setThumbnailVersion(Date.now());
         toast.success("Lưu ảnh thành công");
       } else {
-        toast.error(res.data?.error);
+        toast.error(res.data?.error ?? "Có lỗi xảy ra");
       }
 
       setLoading(false);
@@ -92,7 +92,7 @@ export default function ImagePreviewModal({
         toast.error("Error");
       } else if (res.data?.success) {
       } else {
-        toast.error(res.data?.error);
+        toast.error(res.data?.error ?? "Có lỗi xảy ra");
       }
       setLoading(false);
     } catch (er: any) {
@@ -100,28 +100,32 @@ export default function ImagePreviewModal({
       setLoading(false);
     }
   };
+
   return (
-    <>
-      <BaseModal
-        open={open}
-        onCancel={function (): void {
-          setIndex(0);
-          setLoading(false);
-          onCancel();
-        }}
-      >
-        <div className="w-full h-96 relative bg-black">
-          <Image
-            fill
-            alt={video._id ?? ""}
-            src={
-              !image ? `${video.ImagePath ?? ""}?v=${thumbnailVersion}` : image
-            }
-          />
-        </div>
+    <BaseModal
+      title="Xem & Chọn Thumbnail"
+      open={open}
+      onCancel={function (): void {
+        setIndex(0);
+        setLoading(false);
+        onCancel();
+      }}
+    >
+      <div className="w-full h-[400px] relative bg-black rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+        <Image
+          fill
+          className="object-contain"
+          alt={video._id ?? ""}
+          src={
+            !image ? `${video.ImagePath ?? ""}?v=${thumbnailVersion}` : image
+          }
+        />
+      </div>
+
+      <div className="w-full px-4 my-6">
         <Slider
           disabled={loading}
-          className="w-full mt-3"
+          className="w-full"
           min={0}
           max={video.Duration}
           defaultValue={0}
@@ -130,32 +134,37 @@ export default function ImagePreviewModal({
           }}
           onChange={onChangeImage}
         />
-        <div className="flex mt-3 w-full justify-center">
-          <Button
-            onClick={() => {
-              setIndex(0);
-              setLoading(false);
-              setImage(undefined);
-              onCancel();
-            }}
-          >
-            Đóng
-          </Button>
-          <div className="w-6" />
-          <Button
-            type="primary"
-            disabled={!image}
-            loading={loading}
-            onClick={onSaveImage}
-          >
-            Lưu
-          </Button>
-          <div className="w-6" />
-          <Button loading={loading} onClick={onPlay}>
-            Play
-          </Button>
-        </div>
-      </BaseModal>
-    </>
+      </div>
+
+      <div className="flex mt-2 w-full justify-center gap-4">
+        <Button
+          onClick={() => {
+            setIndex(0);
+            setLoading(false);
+            setImage(undefined);
+            onCancel();
+          }}
+          className="bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 font-semibold h-11 px-6 rounded-xl"
+        >
+          Đóng
+        </Button>
+        <Button
+          type="primary"
+          disabled={!image}
+          loading={loading}
+          onClick={onSaveImage}
+          className="bg-emerald-600 hover:bg-emerald-500 font-bold h-11 px-8 rounded-xl shadow-lg shadow-emerald-600/20 disabled:opacity-50"
+        >
+          Lưu Thumbnail
+        </Button>
+        <Button 
+          loading={loading} 
+          onClick={onPlay}
+          className="bg-slate-800 hover:bg-slate-700 text-emerald-400 border-emerald-500/30 font-semibold h-11 px-6 rounded-xl"
+        >
+          Play Video
+        </Button>
+      </div>
+    </BaseModal>
   );
 }

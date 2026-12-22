@@ -15,7 +15,7 @@ if(-not([System.IO.File]::Exists("./video.json")))
 foreach($disk  in $disks)
 {
 
-  if($disk -eq "H" )
+  if($disk -eq "I" )
   {
     $disk.GetType()
     $folderPath = "$($disk):/New folder"
