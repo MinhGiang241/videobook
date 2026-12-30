@@ -15,19 +15,6 @@ export async function POST(request: NextRequest) {
   const psScriptPath = "E:\\Video\\start.ps1";
   const command = `powershell -ExecutionPolicy Bypass -File "${psScriptPath}" -Path "${filePath}"`;
 
-  exec(command, (error, stdout, stderr) => {
-    if (error) {
-      console.error(`Error executing PowerShell script: ${error.message}`);
-      return;
-    }
-    if (stderr) {
-      console.error(`PowerShell script error: ${stderr}`);
-      return;
-    }
-    // In ra kết quả nếu thành công
-    console.log(`Output: ${stdout}`);
-  });
-
   const isFolder = (() => {
     try {
       return typeof filePath === "string" && fs.statSync(filePath).isDirectory();
@@ -36,10 +23,41 @@ export async function POST(request: NextRequest) {
     }
   })();
 
+  const action = isFolder ? "OPEN_FOLDER" : "PLAY";
+  const videoName =
+    typeof filePath === "string" ? path.basename(filePath) : undefined;
+
+  exec(command, (error, stdout, stderr) => {
+    if (stderr?.trim()) {
+      console.error(`PowerShell script error: ${stderr}`);
+      void writeLog({
+        level: "error",
+        action,
+        videoName,
+        message: `Lỗi PowerShell (start.ps1): ${stderr.trim()}`,
+        meta: { path: filePath },
+      });
+      return;
+    }
+    // start.ps1 ends with `exit 1` even on success, so only log unexpected codes
+    if (error && error.code !== 1) {
+      console.error(`Error executing PowerShell script: ${error.message}`);
+      void writeLog({
+        level: "error",
+        action,
+        videoName,
+        message: `Lỗi chạy start.ps1: ${error.message}`,
+        meta: { path: filePath, code: error.code },
+      });
+      return;
+    }
+    console.log(`Output: ${stdout}`);
+  });
+
   void writeLog({
     level: "info",
-    action: isFolder ? "OPEN_FOLDER" : "PLAY",
-    videoName: typeof filePath === "string" ? path.basename(filePath) : undefined,
+    action,
+    videoName,
     message: isFolder ? `Mở thư mục: ${filePath}` : `Phát video: ${filePath}`,
     meta: { path: filePath },
   });

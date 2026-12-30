@@ -13,6 +13,12 @@ export async function POST(request: NextRequest) {
     const deleteFile = Boolean(reqBody?.deleteFile);
 
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      void writeLog({
+        level: "warn",
+        action: "DELETE",
+        message: `Từ chối xóa video: ID không hợp lệ (${id || "rỗng"})`,
+        meta: { status: 400 },
+      });
       return NextResponse.json(
         { error: "ID video không hợp lệ", success: false },
         { status: 400 },
@@ -21,6 +27,13 @@ export async function POST(request: NextRequest) {
 
     const video = await Video.findById(id);
     if (!video) {
+      void writeLog({
+        level: "warn",
+        action: "DELETE",
+        videoId: id,
+        message: `Không tìm thấy video để xóa (${id})`,
+        meta: { status: 404 },
+      });
       return NextResponse.json(
         { error: "Không tìm thấy video", success: false },
         { status: 404 },

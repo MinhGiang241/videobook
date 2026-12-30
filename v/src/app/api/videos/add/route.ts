@@ -35,6 +35,12 @@ export async function POST(request: NextRequest) {
     const folderRaw = formData.get("folder");
 
     if (!(file instanceof File) || file.size === 0) {
+      void writeLog({
+        level: "warn",
+        action: "ADD",
+        message: "Từ chối thêm video: file không hợp lệ hoặc rỗng",
+        meta: { status: 400 },
+      });
       return NextResponse.json(
         { error: "Vui lòng chọn file video hợp lệ", success: false },
         { status: 400 },
@@ -44,6 +50,13 @@ export async function POST(request: NextRequest) {
     const disk =
       typeof diskRaw === "string" ? diskRaw.trim().toUpperCase() : "";
     if (!/^[A-Z]$/.test(disk)) {
+      void writeLog({
+        level: "warn",
+        action: "ADD",
+        videoName: file.name,
+        message: `Từ chối thêm video: ổ đĩa không hợp lệ (${String(diskRaw ?? "")})`,
+        meta: { status: 400 },
+      });
       return NextResponse.json(
         { error: "Ổ đĩa không hợp lệ", success: false },
         { status: 400 },
@@ -53,6 +66,14 @@ export async function POST(request: NextRequest) {
     const folder =
       typeof folderRaw === "string" ? sanitizeFolderName(folderRaw) : "";
     if (!folder || folder === "." || folder === "..") {
+      void writeLog({
+        level: "warn",
+        action: "ADD",
+        videoName: file.name,
+        disk,
+        message: `Từ chối thêm video: tên thư mục không hợp lệ (${String(folderRaw ?? "")})`,
+        meta: { status: 400 },
+      });
       return NextResponse.json(
         { error: "Tên thư mục lưu trữ không hợp lệ", success: false },
         { status: 400 },
@@ -64,6 +85,15 @@ export async function POST(request: NextRequest) {
     try {
       await fs.access(driveRoot);
     } catch {
+      void writeLog({
+        level: "warn",
+        action: "ADD",
+        videoName: file.name,
+        disk,
+        folder,
+        message: `Từ chối thêm video: ổ đĩa ${disk} đang offline hoặc không tồn tại`,
+        meta: { status: 400 },
+      });
       return NextResponse.json(
         { error: `Ổ đĩa ${disk} đang offline hoặc không tồn tại`, success: false },
         { status: 400 },
@@ -80,6 +110,15 @@ export async function POST(request: NextRequest) {
     targetPath = path.join(targetDir, safeFileName);
     try {
       await fs.access(targetPath);
+      void writeLog({
+        level: "warn",
+        action: "ADD",
+        videoName: safeFileName,
+        disk,
+        folder,
+        message: `File đã tồn tại khi thêm video: ${safeFileName}`,
+        meta: { status: 409, path: targetPath },
+      });
       return NextResponse.json(
         {
           error: `File "${safeFileName}" đã tồn tại trong thư mục này`,
@@ -125,7 +164,17 @@ export async function POST(request: NextRequest) {
       try {
         await makeThumb("00:00:01");
       } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
         console.error("Thumbnail generation failed:", err);
+        void writeLog({
+          level: "warn",
+          action: "ADD",
+          videoName: safeFileName,
+          disk,
+          folder,
+          message: `Không tạo được thumbnail bằng ffmpeg cho: ${safeFileName}`,
+          meta: { error: msg, path: targetPath },
+        });
       }
     }
 
@@ -153,7 +202,17 @@ export async function POST(request: NextRequest) {
       height = Number(stream?.height) || 0;
       duration = Math.floor(Number(parsed?.format?.duration) || 0);
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
       console.error("ffprobe metadata error:", err);
+      void writeLog({
+        level: "warn",
+        action: "ADD",
+        videoName: safeFileName,
+        disk,
+        folder,
+        message: `Không đọc được metadata bằng ffprobe cho: ${safeFileName}`,
+        meta: { error: msg, path: targetPath },
+      });
     }
 
     const stat = await fs.stat(targetPath);

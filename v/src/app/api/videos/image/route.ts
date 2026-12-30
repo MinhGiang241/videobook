@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { connect } from "@/database/dbConfig";
 import Video from "@/models/video";
+import { writeLog } from "@/services/logger";
 import { NextRequest, NextResponse } from "next/server";
 import { execFile } from "child_process";
 import { promisify } from "util";
@@ -20,6 +21,13 @@ export async function POST(request: NextRequest) {
       _id: id,
     });
     if (!video || !video.Path) {
+      void writeLog({
+        level: "warn",
+        action: "THUMB_UPDATE",
+        videoId: typeof id === "string" ? id : undefined,
+        message: `Không tìm thấy video khi lấy frame (${String(id ?? "")})`,
+        meta: { status: 404 },
+      });
       return NextResponse.json(
         { error: "Không tìm thấy video", success: false },
         { status: 404 },
@@ -53,6 +61,11 @@ export async function POST(request: NextRequest) {
       return new NextResponse(null, { status: 499 });
     }
     console.error(error.message);
+    void writeLog({
+      level: "error",
+      action: "THUMB_UPDATE",
+      message: `Lỗi trích frame bằng ffmpeg: ${error.message}`,
+    });
     return NextResponse.json(
       { error: error.message, success: false },
       { status: 500 },
