@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { CopyOutlined, MoreOutlined } from "@ant-design/icons";
 import EditVideoModal from "./EditVideoModal";
 import ImagePreviewModal from "./ImagePreviewModal";
+import DeleteVideoModal from "./DeleteVideoModal";
 
 function DropDownItem({
   text,
@@ -33,12 +34,16 @@ function VideoCard({
   setActive,
   thumbnailVersion,
   setThumbnailVersion,
+  onDeleted,
+  isOnline = true,
 }: {
   item: Video;
   active?: string;
   setActive: any;
   thumbnailVersion?: number;
   setThumbnailVersion: any;
+  onDeleted?: (id: string) => void;
+  isOnline?: boolean;
 }) {
   const [index, setIndex] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
@@ -46,7 +51,7 @@ function VideoCard({
   const handlePlay = async (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (playing) return;
+    if (playing || !isOnline) return;
     try {
       setPlaying(true);
       await openVideo(item.Path);
@@ -84,7 +89,14 @@ function VideoCard({
     {
       key: "delete",
       label: (
-        <DropDownItem danger text={"Xóa"} onClick={() => alert("Hello")} />
+        <DropDownItem
+          danger
+          text={"Xóa"}
+          onClick={() => {
+            setActive(item._id);
+            setIndex(3);
+          }}
+        />
       ),
     },
   ];
@@ -98,7 +110,9 @@ function VideoCard({
               {formatDuration(item.Duration ?? 0)}
             </div>
             <Image
-              className="object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
+              className={`object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out ${
+                isOnline ? "" : "opacity-50 grayscale-[40%]"
+              }`}
               src={
                 !item.ImagePath
                   ? "/file.svg"
@@ -109,8 +123,16 @@ function VideoCard({
               loading="lazy"
               fill
             />
-            <div className="absolute top-2 left-2 z-10 text-sm font-bold leading-none px-2 py-1 rounded bg-black/70 text-zinc-100 border border-white/10">
-              {item.Disk}
+            <div
+              title={isOnline ? `Ổ ${item.Disk} online` : `Ổ ${item.Disk} offline`}
+              className="absolute top-2 left-2 z-10 flex flex-col items-center gap-[3px] min-w-[22px] text-sm font-bold leading-none px-1.5 py-1 rounded bg-black/70 text-zinc-100 border border-white/10"
+            >
+              <span>{item.Disk}</span>
+              <span
+                className={`w-1 h-1 rounded-full ${
+                  isOnline ? "bg-emerald-500" : "bg-zinc-500"
+                }`}
+              />
             </div>
           </div>
 
@@ -150,16 +172,18 @@ function VideoCard({
                 MB
               </div>
               <div className="flex items-center gap-1.5">
-                <Button
-                  type="primary"
-                  loading={playing}
-                  disabled={playing}
-                  onClick={handlePlay}
-                  size="small"
-                  className="font-medium h-7 px-2.5 rounded-md"
-                >
-                  Phát
-                </Button>
+                <Tooltip title={!isOnline ? `Ổ ${item.Disk} đang offline` : undefined}>
+                  <Button
+                    type="primary"
+                    loading={playing}
+                    disabled={!isOnline || playing}
+                    onClick={handlePlay}
+                    size="small"
+                    className="font-medium h-7 px-2.5 rounded-md"
+                  >
+                    Phát
+                  </Button>
+                </Tooltip>
                 <Button
                   className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-200 font-medium h-7 px-2.5 rounded-md"
                   onClick={(e) => {
@@ -203,6 +227,21 @@ function VideoCard({
           open={item._id === active}
           onCancel={() => {
             setActive(undefined);
+          }}
+        />
+      )}
+      {index === 3 && (
+        <DeleteVideoModal
+          video={item}
+          open={item._id === active}
+          onCancel={() => {
+            setIndex(0);
+            setActive(undefined);
+          }}
+          onDeleted={(id) => {
+            setIndex(0);
+            setActive(undefined);
+            onDeleted?.(id);
           }}
         />
       )}

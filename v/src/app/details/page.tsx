@@ -8,16 +8,18 @@ import axios from "axios";
 import { Suspense, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "antd";
-import { openVideo } from "../../services/videos";
+import { getDiskStatus, openVideo } from "../../services/videos";
 import { formatDuration } from "@/services/utils";
 import VideoPlayer from "../components/VideoPlayer";
 import ImagePreviewModal from "../components/ImagePreviewModal";
+import DeleteVideoModal from "../components/DeleteVideoModal";
 import Link from "next/link";
-import { ArrowLeftOutlined, FolderOpenOutlined, PictureOutlined, PlaySquareOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, DeleteOutlined, FolderOpenOutlined, PictureOutlined, PlaySquareOutlined } from "@ant-design/icons";
 
 function DetailsContent() {
+  const router = useRouter();
   const search = useSearchParams();
   const id = search.get("id");
   console.log("id", id);
@@ -26,6 +28,8 @@ function DetailsContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [thumbnailVersion, setThumbnailVersion] = useState<number>(() => Date.now());
   const [isThumbModalOpen, setIsThumbModalOpen] = useState<boolean>(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [diskStatus, setDiskStatus] = useState<Record<string, boolean>>({});
   const getDetailsVideo = async () => {
     try {
       setLoading(true);
@@ -61,12 +65,26 @@ function DetailsContent() {
   };
 
   useEffect(() => {
+    getDiskStatus()
+      .then((res) => {
+        if (res.data?.success && res.data.disks) {
+          setDiskStatus(res.data.disks);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (id) {
       getDetailsVideo();
     } else {
       setLoading(false);
     }
   }, [id]);
+
+  const isOnline = video?.Disk
+    ? diskStatus[video.Disk.toUpperCase()] !== false
+    : true;
 
   return (
     <div className="w-full max-w-[1040px] flex flex-col gap-5 py-6">
@@ -107,7 +125,9 @@ function DetailsContent() {
           <div className="flex flex-col gap-3">
             <div className="relative w-full h-[300px] rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800">
               <Image
-                className="object-cover"
+                className={`object-cover ${
+                  isOnline ? "" : "opacity-50 grayscale-[40%]"
+                }`}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 src={
@@ -117,13 +137,19 @@ function DetailsContent() {
                 }
                 alt={video.Name ?? "Video thumbnail"}
               />
-              <div className="absolute top-2.5 left-2.5 bg-black/75 text-zinc-100 border border-white/10 text-sm font-bold leading-none px-2.5 py-1 rounded">
-                {video.Disk}
+              <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 bg-black/75 text-zinc-100 border border-white/10 text-sm font-bold leading-none px-2.5 py-1 rounded">
+                <span>{video.Disk}</span>
+                {!isOnline && (
+                  <span className="text-[10px] font-medium text-red-400">
+                    Offline
+                  </span>
+                )}
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2.5">
               <Button
+                disabled={!isOnline}
                 onClick={() => {
                   openVideo(video.Path);
                 }}
@@ -132,7 +158,7 @@ function DetailsContent() {
                 icon={<PlaySquareOutlined />}
                 className="flex-1 font-medium h-11 rounded-lg"
               >
-                Phát trong ứng dụng
+                {isOnline ? "Phát trong ứng dụng" : `Ổ ${video.Disk} đang offline`}
               </Button>
               <Button
                 onClick={() => setIsThumbModalOpen(true)}
@@ -142,6 +168,14 @@ function DetailsContent() {
               >
                 Chọn thumbnail
               </Button>
+              <Button
+                danger
+                onClick={() => setIsDeleteModalOpen(true)}
+                size="large"
+                icon={<DeleteOutlined />}
+                aria-label="Xóa video"
+                className="h-11 px-3.5 rounded-lg"
+              />
             </div>
           </div>
 
@@ -167,6 +201,7 @@ function DetailsContent() {
                   <div className="flex items-center gap-2">
                     <span className="text-zinc-100 truncate max-w-[200px]" title={video.DirectoryName}>{video.DirectoryName}</span>
                     <Button
+                      disabled={!isOnline}
                       onClick={() => {
                         openVideo(video.DirectoryName);
                       }}
@@ -223,11 +258,17 @@ function DetailsContent() {
           <h3 className="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
             <PlaySquareOutlined className="text-zinc-400" /> Trình phát
           </h3>
-          <div className="w-full rounded-lg overflow-hidden bg-black flex justify-center border border-zinc-800">
-            <VideoPlayer
-              src={`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/stream/${id}`}
-            />
-          </div>
+          {isOnline ? (
+            <div className="w-full rounded-lg overflow-hidden bg-black flex justify-center border border-zinc-800">
+              <VideoPlayer
+                src={`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/stream/${id}`}
+              />
+            </div>
+          ) : (
+            <div className="w-full py-12 text-center rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-400">
+              Ổ <span className="font-semibold text-zinc-200">{video.Disk}</span> chưa kết nối — không thể phát video.
+            </div>
+          )}
         </div>
       )}
 
@@ -239,6 +280,18 @@ function DetailsContent() {
           thumbnailVersion={thumbnailVersion}
           setThumbnailVersion={setThumbnailVersion}
           onCancel={() => setIsThumbModalOpen(false)}
+        />
+      )}
+
+      {video && isDeleteModalOpen && (
+        <DeleteVideoModal
+          video={video}
+          open={isDeleteModalOpen}
+          onCancel={() => setIsDeleteModalOpen(false)}
+          onDeleted={() => {
+            setIsDeleteModalOpen(false);
+            router.push("/");
+          }}
         />
       )}
     </div>

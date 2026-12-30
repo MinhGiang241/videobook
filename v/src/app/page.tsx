@@ -9,7 +9,8 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import VideoCard from "./components/VideoCard";
-import { InboxOutlined } from "@ant-design/icons";
+import { InboxOutlined, ReloadOutlined } from "@ant-design/icons";
+import { getDiskStatus } from "@/services/videos";
 
 type SearchProps = GetProps<typeof Input.Search>;
 const { Search } = Input;
@@ -32,6 +33,26 @@ export default function Home() {
     [],
   );
   const [active, setActive] = useState<string | undefined>(undefined);
+  const [diskStatus, setDiskStatus] = useState<Record<string, boolean>>({});
+  const [checkingDisks, setCheckingDisks] = useState<boolean>(false);
+
+  const fetchDiskStatus = async () => {
+    try {
+      setCheckingDisks(true);
+      const res = await getDiskStatus();
+      if (res.data?.success && res.data.disks) {
+        setDiskStatus(res.data.disks);
+      }
+    } catch {
+      // keep previous status if check fails
+    } finally {
+      setCheckingDisks(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDiskStatus();
+  }, []);
 
   const getOptions = async () => {
     try {
@@ -151,12 +172,14 @@ export default function Home() {
 
   const disks = [
     { value: "", label: "Tất cả ổ đĩa" },
-    { value: "I", label: "Ổ I" },
-    { value: "G", label: "Ổ G" },
-    { value: "H", label: "Ổ H" },
-    { value: "F", label: "Ổ F" },
-    { value: "D", label: "Ổ D" },
+    ...Object.keys(diskStatus)
+      .sort()
+      .map((d) => ({
+        value: d,
+        label: `${d}${diskStatus[d] ? "" : " (Offline)"}`,
+      })),
   ];
+  const diskLetters = Object.keys(diskStatus).sort();
 
   return (
     <div className="w-full flex justify-center items-center flex-col mx-auto max-w-[1400px] py-6">
@@ -235,8 +258,45 @@ export default function Home() {
 
       {/* Top Pagination */}
       <div className="w-full flex flex-wrap justify-between items-center gap-3 mb-5 bg-[#121215] px-4 py-2.5 rounded-xl border border-zinc-800/90">
-        <div className="text-sm text-zinc-400">
-          Tổng số <span className="text-zinc-100 font-semibold">{total}</span> video
+        <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-400">
+          <span>
+            Tổng số <span className="text-zinc-100 font-semibold">{total}</span> video
+          </span>
+          {diskLetters.length > 0 && (
+            <div className="flex items-center gap-2 pl-3 border-l border-zinc-800">
+              {diskLetters.map((d) => {
+                const online = diskStatus[d];
+                return (
+                  <span
+                    key={d}
+                    title={online ? `Ổ ${d} đang kết nối` : `Ổ ${d} đang offline`}
+                    className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded border ${
+                      online
+                        ? "text-zinc-200 border-zinc-700/80 bg-zinc-900"
+                        : "text-zinc-500 border-zinc-800 bg-zinc-950/60"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        online ? "bg-emerald-500" : "bg-red-500/80"
+                      }`}
+                    />
+                    {d}
+                  </span>
+                );
+              })}
+              <button
+                type="button"
+                onClick={fetchDiskStatus}
+                disabled={checkingDisks}
+                title="Kiểm tra lại trạng thái ổ đĩa"
+                aria-label="Kiểm tra lại trạng thái ổ đĩa"
+                className="text-zinc-500 hover:text-zinc-200 transition-colors p-1 rounded cursor-pointer bg-transparent border-0"
+              >
+                <ReloadOutlined className={checkingDisks ? "animate-spin" : ""} />
+              </button>
+            </div>
+          )}
         </div>
         <Pagination
           current={page}
@@ -283,6 +343,13 @@ export default function Home() {
               active={active}
               setActive={setActive}
               item={t}
+              isOnline={
+                t.Disk ? diskStatus[t.Disk.toUpperCase()] !== false : true
+              }
+              onDeleted={(id) => {
+                setList((prev) => prev.filter((v) => v._id !== id));
+                setTotal((prev) => Math.max(0, prev - 1));
+              }}
               key={t._id ?? i}
             />
           ))}
