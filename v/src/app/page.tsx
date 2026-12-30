@@ -176,13 +176,13 @@ export default function Home() {
           />
         </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 w-full sm:w-[170px]">
             <span className="text-xs text-white mb-0.5 font-semibold">Sắp xếp</span>
             <Select
               value={sort}
               onChange={onSortChange}
               showSearch
-              style={{ width: 170 }}
+              className="w-full"
               placeholder="Sorted By"
               optionFilterProp="label"
               options={options}
@@ -190,13 +190,13 @@ export default function Home() {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 w-full sm:w-[150px]">
             <span className="text-xs text-white mb-0.5 font-semibold">Thứ tự</span>
             <Select
               value={order}
               onChange={onOrderChange}
               showSearch
-              style={{ width: 150 }}
+              className="w-full"
               placeholder="Order"
               optionFilterProp="label"
               options={orders}
@@ -204,13 +204,13 @@ export default function Home() {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 w-full sm:w-[130px]">
             <span className="text-xs text-white mb-0.5 font-semibold">Ổ đĩa</span>
             <Select
               value={disk}
               onChange={onDiskChange}
               showSearch
-              style={{ width: 130 }}
+              className="w-full"
               placeholder="Disk"
               optionFilterProp="label"
               options={disks}
@@ -219,13 +219,13 @@ export default function Home() {
           </div>
 
           {!oploading && (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1.5 w-full sm:w-[240px]">
               <span className="text-xs text-white mb-0.5 font-semibold">Thư mục</span>
               <Select
                 value={folder}
                 onChange={onFolderChange}
                 showSearch
-                style={{ width: 240 }}
+                className="w-full"
                 placeholder="Folder"
                 optionFilterProp="label"
                 options={folders}

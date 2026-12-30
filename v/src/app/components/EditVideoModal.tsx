@@ -25,7 +25,7 @@ export default function EditVideoModal({
   ) => {
     const newInfo: any = { ...info };
     const key: string = e.target.title;
-    newInfo[key] = e.target.value.trim();
+    newInfo[key] = e.target.value;
     setInfo(newInfo);
   };
 
@@ -33,10 +33,17 @@ export default function EditVideoModal({
     try {
       setLoading(true);
 
+      const trimmedInfo = Object.fromEntries(
+        Object.entries(info).map(([k, v]) => [
+          k,
+          typeof v === "string" ? v.trim() : v,
+        ]),
+      ) as Video;
+
       const res: ResultResponseDetails = await axios.post(
         `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/edit`,
         {
-          ...info,
+          ...trimmedInfo,
         },
       );
 

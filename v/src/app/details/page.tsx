@@ -22,6 +22,7 @@ function DetailsContent() {
   console.log("id", id);
 
   const [video, setVideo] = useState<Video | undefined>();
+  const [thumbnailVersion] = useState<number>(() => Date.now());
   const getDetailsVideo = async () => {
     try {
       const res: ResultResponseDetails = await axios.post(
@@ -78,8 +79,13 @@ function DetailsContent() {
               <Image
                 className="object-cover"
                 fill
-                src={`${video.ImagePath ?? ""}?v=${Date.now()}`}
-                alt="image"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                src={
+                  video.ImagePath
+                    ? `${video.ImagePath}?v=${thumbnailVersion}`
+                    : "/file.svg"
+                }
+                alt={video.Name ?? "Video thumbnail"}
               />
               <div className="absolute top-3 left-3 bg-emerald-500/90 text-white text-xs font-bold px-3 py-1 rounded-lg backdrop-blur-sm">
                 Disk {video.Disk}

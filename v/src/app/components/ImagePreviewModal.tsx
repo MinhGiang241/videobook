@@ -124,7 +124,6 @@ export default function ImagePreviewModal({
 
       <div className="w-full px-4 my-6">
         <Slider
-          disabled={loading}
           className="w-full"
           min={0}
           max={video.Duration}
@@ -132,7 +131,7 @@ export default function ImagePreviewModal({
           tooltip={{
             formatter: (value) => formatDuration(value ?? 0),
           }}
-          onChange={onChangeImage}
+          onChangeComplete={onChangeImage}
         />
       </div>
 

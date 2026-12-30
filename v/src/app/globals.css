@@ -40,87 +40,14 @@ body {
 }
 
 
-/* Ant Design Pagination Dark Mode Styles */
-.ant-pagination,
-.ant-pagination-total-text,
-.ant-pagination-item,
-.ant-pagination-item a,
-.ant-pagination-jump-prev,
-.ant-pagination-jump-next,
-.ant-pagination-prev,
-.ant-pagination-next,
-.ant-pagination-options {
-  color: #f8fafc !important;
-}
-
-.ant-pagination-item {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
-}
-
-.ant-pagination-item a {
-  color: #f8fafc !important;
-}
-
-.ant-pagination-item-active {
-  background-color: #10b981 !important;
-  border-color: #10b981 !important;
-}
-
+/* Keep active pagination number white on emerald background */
 .ant-pagination-item-active a {
   color: #ffffff !important;
 }
 
-.ant-pagination-prev .ant-pagination-item-link,
-.ant-pagination-next .ant-pagination-item-link,
-.ant-pagination-jump-prev .ant-pagination-item-link,
-.ant-pagination-jump-next .ant-pagination-item-link {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
-}
-
-.ant-pagination-options .ant-select-selector,
-.ant-pagination-options .ant-pagination-options-quick-jumper input {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
-}
-
-.ant-pagination-options-quick-jumper {
-  color: #f8fafc !important;
-}
-
-
-/* Make pagination ellipsis white */
-.ant-pagination-item-ellipsis {
-  color: #ffffff !important;
-}
-
-
-/* Ant Design Dropdown Dark Theme Synchronization */
+/* Subtle dark border/shadow polish for dropdown overlay */
 .ant-dropdown-menu {
-  background-color: #1e293b !important;
-  border: 1px solid #334155 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
-  padding: 6px !important;
-}
-
-.ant-dropdown-menu-item,
-.ant-dropdown-menu-submenu-title {
-  background-color: transparent !important;
-  color: #f8fafc !important;
-  border-radius: 8px !important;
-  transition: all 0.2s ease !important;
-}
-
-.ant-dropdown-menu-item:hover,
-.ant-dropdown-menu-submenu-title:hover {
-  background-color: #334155 !important;
-}
-
-.ant-dropdown-menu-item .text-red-600 {
-  color: #f87171 !important;
-  font-weight: 600 !important;
+  border: 1px solid #334155;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  padding: 6px;
 }

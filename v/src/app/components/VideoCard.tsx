@@ -89,7 +89,8 @@ function VideoCard({
                   ? "https://unsplash.it/640/640"
                   : `${item.ImagePath ?? ""}?v=${thumbnailVersion}`
               }
-              alt="img"
+              alt={item.Name ?? "Video thumbnail"}
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
               loading="lazy"
               fill
             />
@@ -102,17 +103,19 @@ function VideoCard({
           <div className="p-4 flex flex-col justify-between flex-1">
             <div className="mb-3">
               <div className="text-xs font-medium text-slate-400 mb-1 flex items-center justify-between">
-                <span 
-                  onClick={(e: any) => {
+                <button
+                  type="button"
+                  onClick={(e) => {
                     e.stopPropagation();
                     navigator.clipboard.writeText(item.Name ?? "");
                     toast.success("Đã copy tên video!");
                   }}
-                  className="cursor-pointer text-emerald-400 hover:text-emerald-300 font-semibold transition-colors flex items-center gap-1"
+                  aria-label="Sao chép tên video"
+                  className="cursor-pointer bg-transparent border-0 p-0 text-emerald-400 hover:text-emerald-300 font-semibold transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded"
                   title="Click to copy name"
                 >
                   📋 Copy Name
-                </span>
+                </button>
                 <span className="text-slate-500 truncate max-w-[140px]">{item.DirectoryName}</span>
               </div>
               <Link 
