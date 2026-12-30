@@ -74,53 +74,53 @@ export default function EditVideoModal({
         onCancel();
       }}
     >
-      <div className="flex flex-col gap-4 w-full bg-[#111827] p-6 rounded-2xl border border-slate-800 shadow-xl text-slate-100">
+      <div className="flex flex-col gap-4 w-full text-zinc-100">
         <div className="flex flex-col gap-1.5 w-full">
-          <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Tên Video (Name)</label>
-          <Input className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium" onChange={onChangeText} value={info?.Name} title="Name" />
+          <label className="text-xs font-medium text-zinc-400">Tên video</label>
+          <Input className="h-10 rounded-lg text-sm" onChange={onChangeText} value={info?.Name} title="Name" />
         </div>
 
         <div className="flex flex-col gap-1.5 w-full">
-          <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Đường dẫn (Path)</label>
-          <Input className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium" onChange={onChangeText} value={info?.Path} title="Path" />
+          <label className="text-xs font-medium text-zinc-400">Đường dẫn</label>
+          <Input className="h-10 rounded-lg text-sm" onChange={onChangeText} value={info?.Path} title="Path" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Định dạng (Type)</label>
-            <Input className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium" onChange={onChangeText} value={info?.Type} title="Type" />
+            <label className="text-xs font-medium text-zinc-400">Định dạng</label>
+            <Input className="h-10 rounded-lg text-sm" onChange={onChangeText} value={info?.Type} title="Type" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Ổ đĩa (Disk)</label>
-            <Input className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium" onChange={onChangeText} value={info?.Disk} title="Disk" />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Thư mục (Folder)</label>
-            <Input className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium" onChange={onChangeText} value={info?.Folder} title="Folder" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Tên Thư mục (DirectoryName)</label>
-            <Input className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium" onChange={onChangeText} value={info?.DirectoryName} title="DirectoryName" />
+            <label className="text-xs font-medium text-zinc-400">Ổ đĩa</label>
+            <Input className="h-10 rounded-lg text-sm" onChange={onChangeText} value={info?.Disk} title="Disk" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Thumbnail URL</label>
+            <label className="text-xs font-medium text-zinc-400">Thư mục</label>
+            <Input className="h-10 rounded-lg text-sm" onChange={onChangeText} value={info?.Folder} title="Folder" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-zinc-400">Tên thư mục</label>
+            <Input className="h-10 rounded-lg text-sm" onChange={onChangeText} value={info?.DirectoryName} title="DirectoryName" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-zinc-400">Đường dẫn thumbnail</label>
             <Input
-              className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium"
+              className="h-10 rounded-lg text-sm"
               onChange={onChangeText}
               value={info?.ThumbNail}
               title="ThumbNail"
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Image Path</label>
+            <label className="text-xs font-medium text-zinc-400">Image path</label>
             <Input
-              className="bg-[#1f2937] text-slate-100 border-slate-700 hover:border-emerald-500 focus:border-emerald-500 h-11 rounded-xl px-4 text-sm font-medium"
+              className="h-10 rounded-lg text-sm"
               onChange={onChangeText}
               value={info?.ImagePath}
               title="ImagePath"
@@ -129,32 +129,32 @@ export default function EditVideoModal({
         </div>
 
         <div className="flex flex-col gap-1.5 w-full">
-          <label className="text-xs font-semibold text-emerald-400 uppercase tracking-wide">Thời lượng (Duration)</label>
+          <label className="text-xs font-medium text-zinc-400">Thời lượng</label>
           <Input
             disabled
-            className="bg-[#0b0f19] text-slate-400 border-slate-800 h-11 rounded-xl px-4 text-sm font-medium cursor-not-allowed"
+            className="h-10 rounded-lg text-sm cursor-not-allowed"
             onChange={onChangeText}
             value={formatDuration(info.Duration ?? 0)}
             title="Duration"
           />
         </div>
 
-        <div className="flex mt-6 w-full justify-end gap-3 pt-4 border-t border-slate-800">
+        <div className="flex mt-2 w-full justify-end gap-2.5 pt-4 border-t border-zinc-800">
           <Button
             onClick={() => {
               setLoading(false);
               setIndex(0);
               onCancel();
             }}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 font-semibold h-11 px-6 rounded-xl transition-all"
+            className="h-10 px-5 rounded-lg font-medium"
           >
             Hủy
           </Button>
-          <Button 
-            type="primary" 
-            loading={loading} 
+          <Button
+            type="primary"
+            loading={loading}
             onClick={onClick}
-            className="bg-emerald-600 hover:bg-emerald-500 font-bold h-11 px-8 rounded-xl shadow-lg shadow-emerald-600/20 transition-all text-white border-none"
+            className="h-10 px-6 rounded-lg font-medium"
           >
             Cập nhật
           </Button>

@@ -111,18 +111,19 @@ export default function ImagePreviewModal({
         onCancel();
       }}
     >
-      <div className="w-full h-[400px] relative bg-black rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+      <div className="w-full h-[400px] relative bg-black rounded-lg overflow-hidden border border-zinc-800">
         <Image
           fill
+          sizes="(max-width: 768px) 100vw, 760px"
           className="object-contain"
-          alt={video._id ?? ""}
+          alt={video.Name ?? video._id ?? "Video thumbnail"}
           src={
             !image ? `${video.ImagePath ?? ""}?v=${thumbnailVersion}` : image
           }
         />
       </div>
 
-      <div className="w-full px-4 my-6">
+      <div className="w-full px-2 my-5">
         <Slider
           className="w-full"
           min={0}
@@ -135,7 +136,7 @@ export default function ImagePreviewModal({
         />
       </div>
 
-      <div className="flex mt-2 w-full justify-center gap-4">
+      <div className="flex mt-2 w-full justify-end gap-2.5 pt-4 border-t border-zinc-800">
         <Button
           onClick={() => {
             setIndex(0);
@@ -143,25 +144,25 @@ export default function ImagePreviewModal({
             setImage(undefined);
             onCancel();
           }}
-          className="bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700 font-semibold h-11 px-6 rounded-xl"
+          className="h-10 px-5 rounded-lg font-medium"
         >
           Đóng
+        </Button>
+        <Button
+          loading={loading}
+          onClick={onPlay}
+          className="h-10 px-5 rounded-lg font-medium"
+        >
+          Phát video
         </Button>
         <Button
           type="primary"
           disabled={!image}
           loading={loading}
           onClick={onSaveImage}
-          className="bg-emerald-600 hover:bg-emerald-500 font-bold h-11 px-8 rounded-xl shadow-lg shadow-emerald-600/20 disabled:opacity-50"
+          className="h-10 px-6 rounded-lg font-medium"
         >
-          Lưu Thumbnail
-        </Button>
-        <Button 
-          loading={loading} 
-          onClick={onPlay}
-          className="bg-slate-800 hover:bg-slate-700 text-emerald-400 border-emerald-500/30 font-semibold h-11 px-6 rounded-xl"
-        >
-          Play Video
+          Lưu thumbnail
         </Button>
       </div>
     </BaseModal>

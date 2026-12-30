@@ -7,7 +7,7 @@ import { openVideo } from "../../services/videos";
 import Link from "next/link";
 import { formatDuration } from "../../services/utils";
 import toast from "react-hot-toast";
-import { MoreOutlined } from "@ant-design/icons";
+import { CopyOutlined, MoreOutlined } from "@ant-design/icons";
 import EditVideoModal from "./EditVideoModal";
 import ImagePreviewModal from "./ImagePreviewModal";
 
@@ -21,8 +21,8 @@ function DropDownItem({
   danger?: boolean;
 }) {
   return (
-    <Button type="text" onClick={onClick} className="w-full text-left flex items-center px-3 py-1.5 hover:bg-slate-800 rounded-md transition-colors">
-      <div className={danger ? "text-red-400 font-medium" : "text-slate-200 font-medium"}>{text}</div>
+    <Button type="text" onClick={onClick} className="w-full text-left flex items-center px-3 py-1.5 rounded-md transition-colors">
+      <div className={danger ? "text-red-400 font-medium" : "text-zinc-200 font-medium"}>{text}</div>
     </Button>
   );
 }
@@ -77,16 +77,16 @@ function VideoCard({
   return (
     <>
       <Tooltip trigger={"hover"} title={item.Name} placement="top">
-        <div className="group bg-slate-900/90 border border-slate-800/80 hover:border-emerald-500/50 rounded-xl overflow-hidden shadow-lg shadow-black/40 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all duration-300 transform hover:-translate-y-1 select-text cursor-pointer flex flex-col w-full">
-          <div className="h-44 w-full relative overflow-hidden bg-slate-950">
-            <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md text-emerald-300 border border-emerald-500/20 z-10 text-xs font-bold px-2.5 py-1 rounded-md shadow-md flex items-center gap-1">
-              <span>{formatDuration(item.Duration ?? 0)}</span>
+        <div className="group bg-[#121215] border border-zinc-800/90 hover:border-zinc-700 rounded-xl overflow-hidden transition-colors duration-200 select-text flex flex-col w-full">
+          <div className="h-44 w-full relative overflow-hidden bg-zinc-950">
+            <div className="absolute bottom-2 right-2 bg-black/80 text-zinc-100 z-10 text-xs font-medium px-2 py-0.5 rounded tabular-nums">
+              {formatDuration(item.Duration ?? 0)}
             </div>
             <Image
-              className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              className="object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
               src={
                 !item.ImagePath
-                  ? "https://unsplash.it/640/640"
+                  ? "/file.svg"
                   : `${item.ImagePath ?? ""}?v=${thumbnailVersion}`
               }
               alt={item.Name ?? "Video thumbnail"}
@@ -94,15 +94,14 @@ function VideoCard({
               loading="lazy"
               fill
             />
-            <div className="absolute top-2 left-2 z-20 text-xs font-extrabold px-2.5 py-1 rounded-md bg-emerald-500/90 text-white shadow-lg shadow-emerald-900/50 backdrop-blur-sm">
-              Disk {item.Disk}
+            <div className="absolute top-2 left-2 z-10 text-[11px] font-medium px-2 py-0.5 rounded bg-black/70 text-zinc-200 border border-white/10">
+              Ổ {item.Disk}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
           </div>
 
-          <div className="p-4 flex flex-col justify-between flex-1">
+          <div className="p-3.5 flex flex-col justify-between flex-1">
             <div className="mb-3">
-              <div className="text-xs font-medium text-slate-400 mb-1 flex items-center justify-between">
+              <div className="text-xs text-zinc-500 mb-1.5 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -111,24 +110,24 @@ function VideoCard({
                     toast.success("Đã copy tên video!");
                   }}
                   aria-label="Sao chép tên video"
-                  className="cursor-pointer bg-transparent border-0 p-0 text-emerald-400 hover:text-emerald-300 font-semibold transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded"
-                  title="Click to copy name"
+                  className="cursor-pointer bg-transparent border-0 p-0 text-zinc-400 hover:text-zinc-200 font-medium transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded shrink-0"
+                  title="Sao chép tên video"
                 >
-                  📋 Copy Name
+                  <CopyOutlined className="text-[11px]" /> Copy tên
                 </button>
-                <span className="text-slate-500 truncate max-w-[140px]">{item.DirectoryName}</span>
+                <span className="text-zinc-500 truncate max-w-[140px]">{item.DirectoryName}</span>
               </div>
-              <Link 
+              <Link
                 href={`/details?id=${item._id}`}
-                className="text-sm font-semibold text-slate-100 hover:text-emerald-400 line-clamp-2 leading-snug transition-colors block"
+                className="text-sm font-medium text-zinc-100 hover:text-emerald-400 line-clamp-2 leading-snug transition-colors block"
               >
                 {item.Name}
               </Link>
             </div>
 
-            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-              <div className="text-xs text-slate-400 font-medium">
-                <span className="text-emerald-400 font-bold">
+            <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+              <div className="text-xs text-zinc-400 tabular-nums">
+                <span className="text-zinc-200 font-medium">
                   {Intl.NumberFormat("vi-VN", {
                     maximumFractionDigits: 2,
                   }).format((item?.Size ?? 0) / (1024 * 1024))}
@@ -144,12 +143,12 @@ function VideoCard({
                     openVideo(item.Path);
                   }}
                   size="small"
-                  className="bg-emerald-600 hover:bg-emerald-500 border-none font-semibold text-white shadow-sm flex items-center gap-1 h-7 px-2.5 rounded-md"
+                  className="font-medium h-7 px-2.5 rounded-md"
                 >
-                  Play
+                  Phát
                 </Button>
                 <Button
-                  className="bg-amber-600 hover:bg-amber-500 border-none text-white font-semibold flex items-center gap-1 h-7 px-2.5 rounded-md shadow-sm"
+                  className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-200 font-medium h-7 px-2.5 rounded-md"
                   onClick={(e) => {
                     e.stopPropagation();
                     setActive(item._id);
@@ -157,13 +156,13 @@ function VideoCard({
                   }}
                   size="small"
                 >
-                  Image
+                  Ảnh
                 </Button>
                 <Dropdown menu={{ items }} trigger={["click"]}>
-                  <Button 
-                    type="text" 
-                    icon={<MoreOutlined className="text-slate-300 text-base" />} 
-                    className="hover:bg-slate-800 text-slate-300 w-7 h-7 flex items-center justify-center rounded-md"
+                  <Button
+                    type="text"
+                    icon={<MoreOutlined className="text-zinc-400 text-base" />}
+                    className="hover:bg-zinc-800 text-zinc-400 w-7 h-7 flex items-center justify-center rounded-md"
                     onClick={(e) => e.stopPropagation()}
                   />
                 </Dropdown>

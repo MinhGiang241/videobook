@@ -40,22 +40,22 @@ function BaseModal({
       centered={centered}
       key={keyModal}
       destroyOnClose
-      className={`rounded-2xl overflow-hidden shadow-2xl ${className ?? ""}`}
+      className={`rounded-xl overflow-hidden ${className ?? ""}`}
       onCancel={onCancel}
       footer={<div />}
       open={open}
       onOk={onOk}
       width={width ?? 800}
       modalRender={(node) => (
-        <div className="bg-[#0f172a] text-slate-100 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl shadow-black/80 animate-fade-in">
+        <div className="bg-[#121215] text-zinc-100 border border-zinc-800 rounded-xl overflow-hidden shadow-2xl">
           {node}
         </div>
       )}
     >
-      <div className={`${offPadding ? "" : "px-8 py-6"} w-full relative text-slate-100`}>
-        <div className={`w-full ${offPadding ? "" : "rounded-xl"} flex flex-col items-center`}>
+      <div className={`${offPadding ? "" : "px-6 py-5"} w-full relative text-zinc-100`}>
+        <div className="w-full flex flex-col">
           {title && (
-            <div className="text-2xl font-black mb-6 w-full text-center bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+            <div className="text-base font-semibold mb-5 w-full text-zinc-100 border-b border-zinc-800 pb-3">
               <p>{title}</p>
             </div>
           )}

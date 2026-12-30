@@ -23,10 +23,12 @@ function DetailsContent() {
   console.log("id", id);
 
   const [video, setVideo] = useState<Video | undefined>();
+  const [loading, setLoading] = useState<boolean>(true);
   const [thumbnailVersion, setThumbnailVersion] = useState<number>(() => Date.now());
   const [isThumbModalOpen, setIsThumbModalOpen] = useState<boolean>(false);
   const getDetailsVideo = async () => {
     try {
+      setLoading(true);
       const res: ResultResponseDetails = await axios.post(
         `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/details`,
         {
@@ -44,6 +46,8 @@ function DetailsContent() {
       }
     } catch {
       toast.error("Không thể tải chi tiết video");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -59,25 +63,49 @@ function DetailsContent() {
   useEffect(() => {
     if (id) {
       getDetailsVideo();
+    } else {
+      setLoading(false);
     }
   }, [id]);
 
   return (
-    <div className="w-full max-w-[1000px] flex flex-col gap-6 animate-fade-in py-6">
-      <div className="flex items-center justify-between">
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 font-semibold bg-slate-900/80 border border-slate-800 px-4 py-2 rounded-xl transition-all shadow-md"
+    <div className="w-full max-w-[1040px] flex flex-col gap-5 py-6">
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-zinc-300 hover:text-white font-medium bg-[#121215] border border-zinc-800 hover:border-zinc-700 px-3.5 py-2 rounded-lg transition-colors"
         >
           <ArrowLeftOutlined /> Quay lại danh sách
         </Link>
-        <h1 className="text-xl font-bold text-slate-100">Chi tiết Video</h1>
+        <h1 className="text-base font-semibold text-zinc-200">Chi tiết video</h1>
       </div>
 
-      {video ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl shadow-black/40">
-          <div className="flex flex-col gap-4">
-            <div className="relative w-full h-[320px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-[#121215] border border-zinc-800/90 rounded-xl animate-pulse">
+          <div className="flex flex-col gap-3">
+            <div className="w-full h-[300px] rounded-lg bg-zinc-800/70" />
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="flex-1 h-11 rounded-lg bg-zinc-800/70" />
+              <div className="w-full sm:w-40 h-11 rounded-lg bg-zinc-800/70" />
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <div className="h-6 w-4/5 rounded bg-zinc-800/70 mb-2" />
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex justify-between py-2 border-b border-zinc-800/70"
+              >
+                <div className="h-4 w-24 rounded bg-zinc-800/60" />
+                <div className="h-4 w-32 rounded bg-zinc-800/70" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : video ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-[#121215] border border-zinc-800/90 rounded-xl">
+          <div className="flex flex-col gap-3">
+            <div className="relative w-full h-[300px] rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800">
               <Image
                 className="object-cover"
                 fill
@@ -89,12 +117,12 @@ function DetailsContent() {
                 }
                 alt={video.Name ?? "Video thumbnail"}
               />
-              <div className="absolute top-3 left-3 bg-emerald-500/90 text-white text-xs font-bold px-3 py-1 rounded-lg backdrop-blur-sm">
-                Disk {video.Disk}
+              <div className="absolute top-2.5 left-2.5 bg-black/75 text-zinc-200 border border-white/10 text-xs font-medium px-2.5 py-0.5 rounded">
+                Ổ {video.Disk}
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <Button
                 onClick={() => {
                   openVideo(video.Path);
@@ -102,31 +130,31 @@ function DetailsContent() {
                 type="primary"
                 size="large"
                 icon={<PlaySquareOutlined />}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-500 font-bold h-12 rounded-xl shadow-lg shadow-emerald-600/20 text-base"
+                className="flex-1 font-medium h-11 rounded-lg"
               >
-                Play Video trong ứng dụng
+                Phát trong ứng dụng
               </Button>
               <Button
                 onClick={() => setIsThumbModalOpen(true)}
                 size="large"
                 icon={<PictureOutlined />}
-                className="bg-amber-600 hover:bg-amber-500 border-none text-white font-bold h-12 px-5 rounded-xl shadow-lg shadow-amber-600/20 text-base"
+                className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-4 rounded-lg"
               >
-                Chọn Thumbnail
+                Chọn thumbnail
               </Button>
             </div>
           </div>
 
           <div className="flex flex-col justify-between">
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-bold text-slate-100 leading-snug border-b border-slate-800 pb-3">
+              <h2 className="text-base font-semibold text-zinc-100 leading-snug border-b border-zinc-800 pb-3">
                 {video.Name}
               </h2>
 
-              <div className="flex flex-col gap-2 text-sm text-slate-300">
-                <div className="flex justify-between py-1.5 border-b border-slate-800/60">
-                  <span className="font-semibold text-emerald-400">Dung lượng:</span>
-                  <span>
+              <div className="flex flex-col text-sm">
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Dung lượng</span>
+                  <span className="text-zinc-100 tabular-nums">
                     {Intl.NumberFormat("vi-VN", {
                       maximumFractionDigits: 3,
                     }).format((video?.Size ?? -1) / (1024 * 1024))}{" "}
@@ -134,10 +162,10 @@ function DetailsContent() {
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center py-1.5 border-b border-slate-800/60">
-                  <span className="font-semibold text-emerald-400">Thư mục:</span>
+                <div className="flex justify-between items-center py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Thư mục</span>
                   <div className="flex items-center gap-2">
-                    <span className="truncate max-w-[200px]" title={video.DirectoryName}>{video.DirectoryName}</span>
+                    <span className="text-zinc-100 truncate max-w-[200px]" title={video.DirectoryName}>{video.DirectoryName}</span>
                     <Button
                       onClick={() => {
                         openVideo(video.DirectoryName);
@@ -145,61 +173,63 @@ function DetailsContent() {
                       size="small"
                       type="link"
                       icon={<FolderOpenOutlined />}
-                      className="text-emerald-400 p-0 h-auto hover:text-emerald-300"
+                      className="p-0 h-auto"
                     >
                       Mở
                     </Button>
                   </div>
                 </div>
 
-                <div className="flex justify-between py-1.5 border-b border-slate-800/60">
-                  <span className="font-semibold text-emerald-400">Thời lượng:</span>
-                  <span>{formatDuration(video.Duration ?? 0)}</span>
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Thời lượng</span>
+                  <span className="text-zinc-100 tabular-nums">{formatDuration(video.Duration ?? 0)}</span>
                 </div>
 
-                <div className="flex justify-between py-1.5 border-b border-slate-800/60">
-                  <span className="font-semibold text-emerald-400">Độ phân giải:</span>
-                  <span>{`${video.Width} x ${video.Height}`}</span>
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Độ phân giải</span>
+                  <span className="text-zinc-100 tabular-nums">{`${video.Width} × ${video.Height}`}</span>
                 </div>
 
-                <div className="flex justify-between py-1.5 border-b border-slate-800/60">
-                  <span className="font-semibold text-emerald-400">Ngày tạo:</span>
-                  <span>
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Ngày tạo</span>
+                  <span className="text-zinc-100 tabular-nums">
                     {video.CreatedAt ? Intl.DateTimeFormat("vi-VN", formatDate).format(new Date(video.CreatedAt)) : "N/A"}
                   </span>
                 </div>
 
-                <div className="flex justify-between py-1.5 border-b border-slate-800/60">
-                  <span className="font-semibold text-emerald-400">Truy cập gần nhất:</span>
-                  <span>
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Truy cập gần nhất</span>
+                  <span className="text-zinc-100 tabular-nums">
                     {video.LastAccessTime ? Intl.DateTimeFormat("vi-VN", formatDate).format(new Date(video.LastAccessTime)) : "N/A"}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-500 truncate" title={video.ThumbNail}>
+            <div className="mt-4 pt-3 border-t border-zinc-800/70 text-xs text-zinc-500 truncate" title={video.ThumbNail}>
               Thumbnail: {video.ThumbNail}
             </div>
           </div>
         </div>
       ) : (
-        <div className="w-full py-20 text-center bg-slate-900 border border-slate-800 rounded-2xl">
-          <div className="text-xl font-semibold text-slate-300">Không thấy Video</div>
+        <div className="w-full py-20 text-center bg-[#121215] border border-zinc-800/90 rounded-xl">
+          <div className="text-base font-medium text-zinc-300">Không tìm thấy video</div>
         </div>
       )}
 
       {/* Video Player Section */}
-      <div className="w-full bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-6 shadow-2xl">
-        <h3 className="text-lg font-bold text-slate-200 mb-4 flex items-center gap-2">
-          <span>📺 Trực tuyến Player</span>
-        </h3>
-        <div className="w-full rounded-xl overflow-hidden bg-slate-950 flex justify-center border border-slate-800">
-          <VideoPlayer
-            src={`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/stream/${id}`}
-          />
+      {!loading && video && (
+        <div className="w-full bg-[#121215] border border-zinc-800/90 rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
+            <PlaySquareOutlined className="text-zinc-400" /> Trình phát
+          </h3>
+          <div className="w-full rounded-lg overflow-hidden bg-black flex justify-center border border-zinc-800">
+            <VideoPlayer
+              src={`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/stream/${id}`}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {video && isThumbModalOpen && (
         <ImagePreviewModal

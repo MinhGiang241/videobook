@@ -9,7 +9,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import VideoCard from "./components/VideoCard";
-import SkeletonImage from "antd/es/skeleton/Image";
+import { InboxOutlined } from "@ant-design/icons";
 
 type SearchProps = GetProps<typeof Input.Search>;
 const { Search } = Input;
@@ -43,7 +43,7 @@ export default function Home() {
         const re = result?.data?.list ?? ({} as any);
         let op = (re[disk] as { value?: string; label?: string }[]) ?? [];
         op = [
-          { value: "", label: "All" },
+          { value: "", label: "Tất cả" },
           ...op.sort((a, b) => (a?.label ?? "").localeCompare(b?.label ?? "")),
         ];
         setFolders(op);
@@ -133,57 +133,55 @@ export default function Home() {
   };
 
   const options = [
-    { value: "Name", label: "Name" },
-    { value: "Size", label: "Size" },
-    { value: "CreatedAt", label: "CreatedAt" },
-    { value: "Path", label: "Path" },
-    { value: "LastAccessTime", label: "LastAccessTime" },
-    { value: "Duration", label: "Duration" },
-    { value: "Width", label: "Width" },
-    { value: "Height", label: "Height" },
-    { value: "Random", label: "Random" },
+    { value: "Name", label: "Tên" },
+    { value: "Size", label: "Dung lượng" },
+    { value: "CreatedAt", label: "Ngày tạo" },
+    { value: "Path", label: "Đường dẫn" },
+    { value: "LastAccessTime", label: "Truy cập gần nhất" },
+    { value: "Duration", label: "Thời lượng" },
+    { value: "Width", label: "Chiều rộng" },
+    { value: "Height", label: "Chiều cao" },
+    { value: "Random", label: "Ngẫu nhiên" },
   ];
 
   const orders = [
-    { value: 1, label: "Ascending" },
-    { value: -1, label: "Descending" },
+    { value: 1, label: "Tăng dần" },
+    { value: -1, label: "Giảm dần" },
   ];
 
   const disks = [
-    { value: "", label: "All Disks" },
-    { value: "I", label: "Disk I" },
-    { value: "G", label: "Disk G" },
-    { value: "H", label: "Disk H" },
-    { value: "F", label: "Disk F" },
-    { value: "D", label: "Disk D" },
+    { value: "", label: "Tất cả ổ đĩa" },
+    { value: "I", label: "Ổ I" },
+    { value: "G", label: "Ổ G" },
+    { value: "H", label: "Ổ H" },
+    { value: "F", label: "Ổ F" },
+    { value: "D", label: "Ổ D" },
   ];
 
   return (
-    <div className="w-full flex justify-center items-center flex-col mx-auto max-w-[1400px] animate-fade-in py-6">
-      {folders.map((a: any) => a.Value)}
-
+    <div className="w-full flex justify-center items-center flex-col mx-auto max-w-[1400px] py-6">
       {/* Search & Filter Toolbar */}
-      <div className="w-full bg-slate-900/80 backdrop-blur-md border border-slate-800 p-5 rounded-2xl shadow-xl shadow-black/30 mb-8 flex flex-wrap items-end gap-4">
+      <div className="w-full bg-[#121215] border border-zinc-800/90 p-4 rounded-xl mb-6 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1.5 flex-1 min-w-[260px]">
-          <span className="text-xs text-white mb-0.5 font-semibold">Tìm kiếm</span>
+          <span className="text-xs text-zinc-400 font-medium">Tìm kiếm</span>
           <Search
             allowClear
-            placeholder="Tìm kiếm video theo tên, đường dẫn..."
+            placeholder="Tìm video theo tên, đường dẫn..."
             onSearch={onSearch}
-            enterButton="Tìm kiếm"
+            enterButton="Tìm"
             size="large"
-            className="w-full custom-search"
+            className="w-full"
           />
         </div>
 
           <div className="flex flex-col gap-1.5 w-full sm:w-[170px]">
-            <span className="text-xs text-white mb-0.5 font-semibold">Sắp xếp</span>
+            <span className="text-xs text-zinc-400 font-medium">Sắp xếp</span>
             <Select
               value={sort}
               onChange={onSortChange}
               showSearch
               className="w-full"
-              placeholder="Sorted By"
+              placeholder="Sắp xếp theo"
               optionFilterProp="label"
               options={options}
               size="large"
@@ -191,13 +189,13 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-1.5 w-full sm:w-[150px]">
-            <span className="text-xs text-white mb-0.5 font-semibold">Thứ tự</span>
+            <span className="text-xs text-zinc-400 font-medium">Thứ tự</span>
             <Select
               value={order}
               onChange={onOrderChange}
               showSearch
               className="w-full"
-              placeholder="Order"
+              placeholder="Thứ tự"
               optionFilterProp="label"
               options={orders}
               size="large"
@@ -205,13 +203,13 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-1.5 w-full sm:w-[130px]">
-            <span className="text-xs text-white mb-0.5 font-semibold">Ổ đĩa</span>
+            <span className="text-xs text-zinc-400 font-medium">Ổ đĩa</span>
             <Select
               value={disk}
               onChange={onDiskChange}
               showSearch
               className="w-full"
-              placeholder="Disk"
+              placeholder="Ổ đĩa"
               optionFilterProp="label"
               options={disks}
               size="large"
@@ -220,13 +218,13 @@ export default function Home() {
 
           {!oploading && (
             <div className="flex flex-col gap-1.5 w-full sm:w-[240px]">
-              <span className="text-xs text-white mb-0.5 font-semibold">Thư mục</span>
+              <span className="text-xs text-zinc-400 font-medium">Thư mục</span>
               <Select
                 value={folder}
                 onChange={onFolderChange}
                 showSearch
                 className="w-full"
-                placeholder="Folder"
+                placeholder="Thư mục"
                 optionFilterProp="label"
                 options={folders}
                 size="large"
@@ -236,9 +234,9 @@ export default function Home() {
       </div>
 
       {/* Top Pagination */}
-      <div className="w-full flex justify-between items-center mb-6 bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
-        <div className="text-sm font-medium text-slate-300 px-2">
-          Tổng số: <span className="text-emerald-400 font-bold">{total}</span> video
+      <div className="w-full flex flex-wrap justify-between items-center gap-3 mb-5 bg-[#121215] px-4 py-2.5 rounded-xl border border-zinc-800/90">
+        <div className="text-sm text-zinc-400">
+          Tổng số <span className="text-zinc-100 font-semibold">{total}</span> video
         </div>
         <Pagination
           current={page}
@@ -248,37 +246,36 @@ export default function Home() {
           onShowSizeChange={onShowSizeChange}
           onChange={onPageChange}
           defaultCurrent={1}
-          showTotal={(total, range) => `${range[0]}-${range[1]} của ${total}`}
+          showTotal={(total, range) => `${range[0]}-${range[1]} / ${total}`}
           showQuickJumper
           total={total}
-          className="dark-pagination"
         />
       </div>
 
       {/* Content Grid / Skeleton */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8 w-full">
           {Array.from({ length: limit }).map((_, i) => (
             <div
-              className="flex flex-col w-full h-[280px] bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg p-4 animate-pulse justify-between"
+              className="flex flex-col w-full h-[272px] bg-[#121215] border border-zinc-800/90 rounded-xl overflow-hidden p-3 animate-pulse justify-between"
               key={i}
             >
-              <div className="w-full h-36 bg-slate-800 rounded-lg mb-4" />
-              <div className="space-y-2">
-                <div className="h-4 bg-slate-800 rounded w-3/4" />
-                <div className="h-4 bg-slate-800 rounded w-1/2" />
+              <div className="w-full h-40 bg-zinc-800/70 rounded-lg" />
+              <div className="space-y-2 pt-2">
+                <div className="h-3.5 bg-zinc-800/70 rounded w-3/4" />
+                <div className="h-3.5 bg-zinc-800/70 rounded w-1/2" />
               </div>
             </div>
           ))}
         </div>
       ) : list.length === 0 ? (
-        <div className="w-full py-20 flex flex-col items-center justify-center bg-slate-900/40 border border-slate-800 rounded-2xl">
-          <div className="text-4xl mb-3">📭</div>
-          <div className="text-lg font-semibold text-slate-300">Không tìm thấy video nào</div>
-          <p className="text-sm text-slate-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc</p>
+        <div className="w-full py-20 flex flex-col items-center justify-center bg-[#121215] border border-zinc-800/90 rounded-xl">
+          <InboxOutlined className="text-4xl text-zinc-600 mb-3" />
+          <div className="text-base font-semibold text-zinc-200">Không tìm thấy video nào</div>
+          <p className="text-sm text-zinc-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8 w-full">
           {list.map((t, i) => (
             <VideoCard
               setThumbnailVersion={setThumbnailVersion}
@@ -286,14 +283,14 @@ export default function Home() {
               active={active}
               setActive={setActive}
               item={t}
-              key={i}
+              key={t._id ?? i}
             />
           ))}
         </div>
       )}
 
       {/* Bottom Pagination */}
-      <div className="w-full flex justify-end items-center mb-6 bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+      <div className="w-full flex justify-end items-center mb-6 bg-[#121215] px-4 py-3 rounded-xl border border-zinc-800/90">
         <Pagination
           current={page}
           pageSizeOptions={[2, 4, 8, 12, 20, 40, 100, 200]}
@@ -302,7 +299,7 @@ export default function Home() {
           onShowSizeChange={onShowSizeChange}
           onChange={onPageChange}
           defaultCurrent={1}
-          showTotal={(total, range) => `${range[0]}-${range[1]} của ${total}`}
+          showTotal={(total, range) => `${range[0]}-${range[1]} / ${total}`}
           showQuickJumper
           total={total}
         />

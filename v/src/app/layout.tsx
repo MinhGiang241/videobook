@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Video Manager Pro",
-  description: "Professional Video Management Platform",
+  title: "VideoBook",
+  description: "Thư viện quản lý video cục bộ",
 };
 
 export default function RootLayout({
@@ -27,19 +27,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#0b0f19] text-slate-100 min-h-screen selection:bg-emerald-500 selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased text-zinc-100 min-h-screen selection:bg-emerald-500/30 selection:text-zinc-50`}
       >
         <AntdRegistry>
           <AntdWrapper>
-            <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#0b0f19] via-[#0f172a] to-[#090d16]">
+            <div className="min-h-screen flex flex-col">
               <Header />
-              <div className="h-24" />
+              <div className="h-16" />
               <main className="flex-1 flex justify-center items-start w-full px-4 sm:px-6 lg:px-8">
                 {children}
               </main>
-              <div className="h-20" />
+              <div className="h-16" />
             </div>
           </AntdWrapper>
         </AntdRegistry>
@@ -47,9 +47,9 @@ export default function RootLayout({
           position="top-right"
           toastOptions={{
             style: {
-              background: "#1e293b",
-              color: "#f8fafc",
-              border: "1px solid #334155",
+              background: "#18181c",
+              color: "#f4f4f5",
+              border: "1px solid #27272a",
             },
           }}
         />
