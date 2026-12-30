@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "path": "~/.gemini/skills-library/frontend-ui-motion",
+      "include_only": [
+        "react-patterns",
+        "ui-ux-pro-max",
+        "web-performance",
+        "fix-layout-shift",
+        "break-ui",
+        "web-design-guidelines"
+      ]
+    },
+    {
+      "path": "~/.gemini/skills-library/backend-architect",
+      "include_only": [
+        "typescript-patterns",
+        "api-design",
+        "nodejs-backend-patterns",
+        "file-storage-uploads",
+        "performance-profiling",
+        "code-review-changes"
+      ]
+    },
+    {
+      "path": "~/.gemini/skills-library/db-devops-security",
+      "include_only": [
+        "mongodb",
+        "nosql-design",
+        "security-audit",
+        "windows-server",
+        "docker-management"
+      ]
+    }
+  ]
+}
