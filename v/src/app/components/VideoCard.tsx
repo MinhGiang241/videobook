@@ -2,7 +2,7 @@
 import { Video } from "@/interface/data";
 import { Button, Dropdown, Tooltip } from "antd";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { openVideo } from "../../services/videos";
 import Link from "next/link";
 import { formatDuration } from "../../services/utils";
@@ -11,6 +11,34 @@ import { CopyOutlined, MoreOutlined } from "@ant-design/icons";
 import EditVideoModal from "./EditVideoModal";
 import ImagePreviewModal from "./ImagePreviewModal";
 import DeleteVideoModal from "./DeleteVideoModal";
+
+const PREVIEW_SEGMENTS = 6;
+const HOVER_DELAY_MS = 600;
+const SLIDE_INTERVAL_MS = 1500;
+const MAX_PREVIEW_CACHE = 30;
+const previewCache = new Map<string, string[]>();
+
+function buildRandomTimestamps(duration: number): number[] {
+  const start = duration * 0.05;
+  const end = duration * 0.95;
+  const segSize = (end - start) / PREVIEW_SEGMENTS;
+  const points: number[] = [];
+  for (let i = 0; i < PREVIEW_SEGMENTS; i++) {
+    const segStart = start + i * segSize;
+    points.push(Math.max(0, Math.floor(segStart + Math.random() * segSize)));
+  }
+  return points;
+}
+
+function setPreviewCacheEntry(id: string, frames: string[]) {
+  if (previewCache.has(id)) {
+    previewCache.delete(id);
+  } else if (previewCache.size >= MAX_PREVIEW_CACHE) {
+    const oldestKey = previewCache.keys().next().value;
+    if (oldestKey) previewCache.delete(oldestKey);
+  }
+  previewCache.set(id, frames);
+}
 
 function DropDownItem({
   text,
@@ -47,6 +75,123 @@ function VideoCard({
 }) {
   const [index, setIndex] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
+  const [isHovering, setIsHovering] = useState<boolean>(false);
+  const [previewFrames, setPreviewFrames] = useState<string[]>([]);
+  const [activeSlide, setActiveSlide] = useState<number>(0);
+
+  const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const slideTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const stopPreview = useCallback(() => {
+    if (delayTimerRef.current) {
+      clearTimeout(delayTimerRef.current);
+      delayTimerRef.current = null;
+    }
+    if (slideTimerRef.current) {
+      clearInterval(slideTimerRef.current);
+      slideTimerRef.current = null;
+    }
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    setIsHovering(false);
+    setActiveSlide(0);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopPreview();
+    };
+  }, [stopPreview]);
+
+  const startCycling = useCallback((totalSlides: number) => {
+    if (slideTimerRef.current) {
+      clearInterval(slideTimerRef.current);
+    }
+    slideTimerRef.current = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % totalSlides);
+    }, SLIDE_INTERVAL_MS);
+  }, []);
+
+  const handleMouseEnter = () => {
+    if (!isOnline || !item._id || (item.Duration ?? 0) < 6) return;
+    setIsHovering(true);
+
+    delayTimerRef.current = setTimeout(async () => {
+      const videoId = item._id!;
+      const cached = previewCache.get(videoId);
+      if (cached && cached.length === PREVIEW_SEGMENTS) {
+        setPreviewFrames(cached);
+        setActiveSlide(1);
+        startCycling(PREVIEW_SEGMENTS + 1);
+        return;
+      }
+
+      const timestamps = buildRandomTimestamps(item.Duration ?? 0);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const loaded: string[] = [];
+
+      for (let i = 0; i < timestamps.length; i++) {
+        if (controller.signal.aborted) return;
+        const startedAt = Date.now();
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/image`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: videoId,
+                value: timestamps[i],
+                width: 480,
+                quality: 6,
+              }),
+              signal: controller.signal,
+            },
+          );
+          if (!res.ok || controller.signal.aborted) return;
+          const json = await res.json();
+          if (!json?.success || !json?.data || controller.signal.aborted) {
+            continue;
+          }
+          loaded.push(json.data as string);
+          setPreviewFrames([...loaded]);
+          setActiveSlide(loaded.length);
+
+          if (i < timestamps.length - 1) {
+            const elapsed = Date.now() - startedAt;
+            const waitMs = Math.max(0, SLIDE_INTERVAL_MS - elapsed);
+            if (waitMs > 0) {
+              await new Promise<void>((resolve) => {
+                const t = setTimeout(resolve, waitMs);
+                controller.signal.addEventListener(
+                  "abort",
+                  () => {
+                    clearTimeout(t);
+                    resolve();
+                  },
+                  { once: true },
+                );
+              });
+            }
+          }
+        } catch {
+          return;
+        }
+      }
+
+      if (controller.signal.aborted || loaded.length === 0) return;
+
+      if (loaded.length === PREVIEW_SEGMENTS) {
+        setPreviewCacheEntry(videoId, loaded);
+      }
+
+      startCycling(loaded.length + 1);
+    }, HOVER_DELAY_MS);
+  };
 
   const handlePlay = async (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
@@ -133,8 +278,12 @@ function VideoCard({
     <>
       <Tooltip trigger={"hover"} title={item.Name} placement="top">
         <div className="group bg-[#121215] border border-zinc-800/90 hover:border-zinc-700 rounded-xl overflow-hidden transition-colors duration-200 select-text flex flex-col w-full">
-          <div className="h-44 w-full relative overflow-hidden bg-zinc-950">
-            <div className="absolute bottom-2 right-2 bg-black/80 text-zinc-100 z-10 text-xs font-medium px-2 py-0.5 rounded tabular-nums">
+          <div
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={stopPreview}
+            className="h-44 w-full relative overflow-hidden bg-zinc-950"
+          >
+            <div className="absolute bottom-2 right-2 bg-black/80 text-zinc-100 z-20 text-xs font-medium px-2 py-0.5 rounded tabular-nums">
               {formatDuration(item.Duration ?? 0)}
             </div>
             <Image
@@ -151,9 +300,18 @@ function VideoCard({
               loading="lazy"
               fill
             />
+            {activeSlide > 0 && previewFrames[activeSlide - 1] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={previewFrames[activeSlide - 1]}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none transition-opacity duration-200"
+              />
+            )}
             <div
               title={isOnline ? `Ổ ${item.Disk} online` : `Ổ ${item.Disk} offline`}
-              className="absolute top-2 left-2 z-10 flex flex-col items-center gap-[3px] min-w-[22px] text-sm font-bold leading-none px-1.5 py-1 rounded bg-black/70 text-zinc-100 border border-white/10"
+              className="absolute top-2 left-2 z-20 flex flex-col items-center gap-[3px] min-w-[22px] text-sm font-bold leading-none px-1.5 py-1 rounded bg-black/70 text-zinc-100 border border-white/10"
             >
               <span>{item.Disk}</span>
               <span
@@ -162,6 +320,18 @@ function VideoCard({
                 }`}
               />
             </div>
+            {isHovering && previewFrames.length > 0 && (
+              <div className="absolute bottom-0 left-0 right-0 z-20 flex gap-0.5 px-1 pb-0.5 pointer-events-none">
+                {Array.from({ length: PREVIEW_SEGMENTS + 1 }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-[2px] flex-1 rounded-full transition-colors duration-200 ${
+                      idx === activeSlide ? "bg-white" : "bg-white/30"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="p-3.5 flex flex-col justify-between flex-1">
