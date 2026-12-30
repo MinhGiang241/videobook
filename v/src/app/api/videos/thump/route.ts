@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Video from "@/models/video";
+import { ensureThumbDeletable } from "@/services/fsPermissions";
 import { writeLog } from "@/services/logger";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
@@ -19,6 +20,7 @@ export async function POST(request: NextRequest) {
 
     const buffer = Buffer.from(base64Data, "base64");
     await fs.writeFile(video.ThumbNail, buffer);
+    await ensureThumbDeletable(video.ThumbNail);
 
     void writeLog({
       level: "info",

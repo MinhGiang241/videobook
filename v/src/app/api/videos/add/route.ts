@@ -1,5 +1,6 @@
 import { connect } from "@/database/dbConfig";
 import Video from "@/models/video";
+import { ensureThumbDeletable } from "@/services/fsPermissions";
 import { writeLog } from "@/services/logger";
 import { execFile } from "child_process";
 import { createWriteStream } from "fs";
@@ -160,9 +161,11 @@ export async function POST(request: NextRequest) {
     try {
       await makeThumb("00:00:30");
       await fs.access(thumbPath);
+      await ensureThumbDeletable(thumbPath);
     } catch {
       try {
         await makeThumb("00:00:01");
+        await ensureThumbDeletable(thumbPath);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error("Thumbnail generation failed:", err);
