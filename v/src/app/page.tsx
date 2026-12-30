@@ -321,22 +321,9 @@ export default function Home() {
             <button
               type="button"
               onClick={() => {
-                setViewMode("all");
-                setSkip(0);
-                setPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-                viewMode === "all"
-                  ? "bg-zinc-800 text-zinc-100 border-zinc-700"
-                  : "bg-transparent text-zinc-400 border-transparent hover:text-zinc-200"
-              }`}
-            >
-              Tất cả
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode("favorite");
+                setViewMode((prev) =>
+                  prev === "favorite" ? "all" : "favorite",
+                );
                 setSkip(0);
                 setPage(1);
               }}
@@ -351,9 +338,14 @@ export default function Home() {
             <button
               type="button"
               onClick={() => {
-                setViewMode("watched");
-                setSort("LastWatchedAt");
-                setOrder(-1);
+                setViewMode((prev) => {
+                  const next = prev === "watched" ? "all" : "watched";
+                  if (next === "watched") {
+                    setSort("LastWatchedAt");
+                    setOrder(-1);
+                  }
+                  return next;
+                });
                 setSkip(0);
                 setPage(1);
               }}

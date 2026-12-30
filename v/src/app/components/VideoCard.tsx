@@ -18,7 +18,6 @@ import ImagePreviewModal from "./ImagePreviewModal";
 import DeleteVideoModal from "./DeleteVideoModal";
 
 const PREVIEW_SEGMENTS = 6;
-const HOVER_DELAY_MS = 600;
 const SLIDE_INTERVAL_MS = 1500;
 const MAX_PREVIEW_CACHE = 30;
 const previewCache = new Map<string, string[]>();
@@ -115,15 +114,12 @@ function VideoCard({
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
   const [activeSlide, setActiveSlide] = useState<number>(0);
 
-  const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const slideTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const previewActiveRef = useRef<boolean>(false);
 
   const stopPreview = useCallback(() => {
-    if (delayTimerRef.current) {
-      clearTimeout(delayTimerRef.current);
-      delayTimerRef.current = null;
-    }
+    previewActiveRef.current = false;
     if (slideTimerRef.current) {
       clearInterval(slideTimerRef.current);
       slideTimerRef.current = null;
@@ -151,82 +147,91 @@ function VideoCard({
     }, SLIDE_INTERVAL_MS);
   }, []);
 
-  const handleMouseEnter = () => {
+  const handleThumbClick = async () => {
     if (!isOnline || !item._id || (item.Duration ?? 0) < 6) return;
+    if (previewActiveRef.current) return;
+
+    previewActiveRef.current = true;
     setIsHovering(true);
 
-    delayTimerRef.current = setTimeout(async () => {
-      const videoId = item._id!;
-      const cached = previewCache.get(videoId);
-      if (cached && cached.length === PREVIEW_SEGMENTS) {
-        setPreviewFrames(cached);
-        setActiveSlide(1);
-        startCycling(PREVIEW_SEGMENTS + 1);
-        return;
-      }
+    const videoId = item._id;
+    const cached = previewCache.get(videoId);
+    if (cached && cached.length === PREVIEW_SEGMENTS) {
+      setPreviewFrames(cached);
+      setActiveSlide(1);
+      startCycling(PREVIEW_SEGMENTS + 1);
+      return;
+    }
 
-      const timestamps = buildRandomTimestamps(item.Duration ?? 0);
-      const controller = new AbortController();
-      abortRef.current = controller;
-      const loaded: string[] = [];
+    const timestamps = buildRandomTimestamps(item.Duration ?? 0);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const loaded: string[] = [];
 
-      for (let i = 0; i < timestamps.length; i++) {
-        if (controller.signal.aborted) return;
-        const startedAt = Date.now();
-        try {
-          const res = await fetch(
-            `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/image`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                id: videoId,
-                value: timestamps[i],
-                width: 480,
-                quality: 6,
-              }),
-              signal: controller.signal,
-            },
-          );
-          if (!res.ok || controller.signal.aborted) return;
-          const json = await res.json();
-          if (!json?.success || !json?.data || controller.signal.aborted) {
-            continue;
-          }
-          loaded.push(json.data as string);
-          setPreviewFrames([...loaded]);
-          setActiveSlide(loaded.length);
-
-          if (i < timestamps.length - 1) {
-            const elapsed = Date.now() - startedAt;
-            const waitMs = Math.max(0, SLIDE_INTERVAL_MS - elapsed);
-            if (waitMs > 0) {
-              await new Promise<void>((resolve) => {
-                const t = setTimeout(resolve, waitMs);
-                controller.signal.addEventListener(
-                  "abort",
-                  () => {
-                    clearTimeout(t);
-                    resolve();
-                  },
-                  { once: true },
-                );
-              });
-            }
-          }
-        } catch {
+    for (let i = 0; i < timestamps.length; i++) {
+      if (controller.signal.aborted || !previewActiveRef.current) return;
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/image`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: videoId,
+              value: timestamps[i],
+              width: 480,
+              quality: 6,
+            }),
+            signal: controller.signal,
+          },
+        );
+        if (!res.ok || controller.signal.aborted || !previewActiveRef.current) {
           return;
         }
+        const json = await res.json();
+        if (
+          !json?.success ||
+          !json?.data ||
+          controller.signal.aborted ||
+          !previewActiveRef.current
+        ) {
+          continue;
+        }
+        loaded.push(json.data as string);
+        setPreviewFrames([...loaded]);
+        setActiveSlide(loaded.length);
+
+        // Wait the full display interval AFTER this frame finishes loading
+        await new Promise<void>((resolve) => {
+          const t = setTimeout(resolve, SLIDE_INTERVAL_MS);
+          controller.signal.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(t);
+              resolve();
+            },
+            { once: true },
+          );
+        });
+      } catch {
+        return;
       }
+    }
 
-      if (controller.signal.aborted || loaded.length === 0) return;
+    if (
+      controller.signal.aborted ||
+      !previewActiveRef.current ||
+      loaded.length === 0
+    ) {
+      return;
+    }
 
-      if (loaded.length === PREVIEW_SEGMENTS) {
-        setPreviewCacheEntry(videoId, loaded);
-      }
+    if (loaded.length === PREVIEW_SEGMENTS) {
+      setPreviewCacheEntry(videoId, loaded);
+    }
 
-      startCycling(loaded.length + 1);
-    }, HOVER_DELAY_MS);
+    setActiveSlide(0);
+    startCycling(loaded.length + 1);
   };
 
   const handlePlay = async (e: React.MouseEvent<HTMLElement>) => {
@@ -318,9 +323,9 @@ function VideoCard({
       <Tooltip trigger={"hover"} title={item.Name} placement="top">
         <div className="group bg-[#121215] border border-zinc-800/90 hover:border-zinc-700 rounded-xl overflow-hidden transition-colors duration-200 select-text flex flex-col w-full">
           <div
-            onMouseEnter={handleMouseEnter}
+            onClick={handleThumbClick}
             onMouseLeave={stopPreview}
-            className="h-44 w-full relative overflow-hidden bg-zinc-950"
+            className="h-44 w-full relative overflow-hidden bg-zinc-950 cursor-pointer"
           >
             <div className="absolute bottom-2 right-2 bg-black/80 text-zinc-100 z-20 text-xs font-medium px-2 py-0.5 rounded tabular-nums">
               {formatDuration(item.Duration ?? 0)}
