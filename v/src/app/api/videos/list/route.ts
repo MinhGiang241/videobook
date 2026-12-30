@@ -17,6 +17,8 @@ export async function POST(request: NextRequest) {
     const order = reqBody["order"];
     const disk = reqBody["disk"];
     const folder = reqBody["folder"];
+    const favoriteOnly = Boolean(reqBody["favoriteOnly"]);
+    const watchedOnly = Boolean(reqBody["watchedOnly"]);
 
     const a = {} as any;
     a[sort] = order;
@@ -68,10 +70,32 @@ export async function POST(request: NextRequest) {
         ]
       : [];
 
+    const favoritePipeline = favoriteOnly
+      ? [
+          {
+            $match: {
+              Favorite: true,
+            },
+          },
+        ]
+      : [];
+
+    const watchedPipeline = watchedOnly
+      ? [
+          {
+            $match: {
+              LastWatchedAt: { $exists: true, $nin: [null, ""] },
+            },
+          },
+        ]
+      : [];
+
     const list = await Video.aggregate([
       ...searchPipeline,
       ...diskPipeline,
       ...folderPipeline,
+      ...favoritePipeline,
+      ...watchedPipeline,
       sortPipeline,
       ...pipeline,
     ]);
@@ -81,6 +105,8 @@ export async function POST(request: NextRequest) {
         ...searchPipeline,
         ...diskPipeline,
         ...folderPipeline,
+        ...favoritePipeline,
+        ...watchedPipeline,
         { $count: "total" },
       ]);
       total = obj?.length >= 1 ? (obj[0]["total"] as number) : 0;
@@ -90,6 +116,8 @@ export async function POST(request: NextRequest) {
         ...searchPipeline,
         ...diskPipeline,
         ...folderPipeline,
+        ...favoritePipeline,
+        ...watchedPipeline,
         { $count: "total" },
       ]);
       total = obj?.length >= 1 ? (obj[0]["total"] as number) : 0;

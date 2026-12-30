@@ -10,13 +10,26 @@ import toast from "react-hot-toast";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "antd";
-import { getDiskStatus, openVideo } from "../../services/videos";
+import {
+  getDiskStatus,
+  openVideo,
+  recordWatch,
+  toggleFavorite,
+} from "../../services/videos";
 import { formatDuration } from "@/services/utils";
 import VideoPlayer from "../components/VideoPlayer";
 import ImagePreviewModal from "../components/ImagePreviewModal";
 import DeleteVideoModal from "../components/DeleteVideoModal";
 import Link from "next/link";
-import { ArrowLeftOutlined, DeleteOutlined, FolderOpenOutlined, PictureOutlined, PlaySquareOutlined } from "@ant-design/icons";
+import {
+  ArrowLeftOutlined,
+  DeleteOutlined,
+  FolderOpenOutlined,
+  HeartFilled,
+  HeartOutlined,
+  PictureOutlined,
+  PlaySquareOutlined,
+} from "@ant-design/icons";
 
 function DetailsContent() {
   const router = useRouter();
@@ -150,8 +163,25 @@ function DetailsContent() {
             <div className="flex flex-col sm:flex-row gap-2.5">
               <Button
                 disabled={!isOnline}
-                onClick={() => {
-                  openVideo(video.Path);
+                onClick={async () => {
+                  await openVideo(video.Path);
+                  if (video._id) {
+                    recordWatch(video._id)
+                      .then((res) => {
+                        if (res.data?.success) {
+                          setVideo((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  WatchCount: res.data.watchCount,
+                                  LastWatchedAt: res.data.lastWatchedAt,
+                                }
+                              : prev,
+                          );
+                        }
+                      })
+                      .catch(() => {});
+                  }
                 }}
                 type="primary"
                 size="large"
@@ -160,6 +190,34 @@ function DetailsContent() {
               >
                 {isOnline ? "Phát trong ứng dụng" : `Ổ ${video.Disk} đang offline`}
               </Button>
+              <Button
+                onClick={async () => {
+                  if (!video._id) return;
+                  const next = !video.Favorite;
+                  setVideo((prev) => (prev ? { ...prev, Favorite: next } : prev));
+                  try {
+                    const res = await toggleFavorite(video._id, next);
+                    if (!res.data?.success) {
+                      setVideo((prev) => (prev ? { ...prev, Favorite: !next } : prev));
+                      toast.error(res.data?.error ?? "Không thể cập nhật yêu thích");
+                    }
+                  } catch {
+                    setVideo((prev) => (prev ? { ...prev, Favorite: !next } : prev));
+                    toast.error("Không thể cập nhật yêu thích");
+                  }
+                }}
+                size="large"
+                icon={
+                  video.Favorite ? (
+                    <HeartFilled className="text-rose-500" />
+                  ) : (
+                    <HeartOutlined />
+                  )
+                }
+                aria-label={video.Favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
+                title={video.Favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
+                className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 h-11 px-3.5 rounded-lg"
+              />
               <Button
                 onClick={() => setIsThumbModalOpen(true)}
                 size="large"
@@ -236,6 +294,20 @@ function DetailsContent() {
                   <span className="text-zinc-400">Truy cập gần nhất</span>
                   <span className="text-zinc-100 tabular-nums">
                     {video.LastAccessTime ? Intl.DateTimeFormat("vi-VN", formatDate).format(new Date(video.LastAccessTime)) : "N/A"}
+                  </span>
+                </div>
+
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Lượt xem</span>
+                  <span className="text-zinc-100 tabular-nums">
+                    {video.WatchCount ?? 0}
+                  </span>
+                </div>
+
+                <div className="flex justify-between py-2 border-b border-zinc-800/70">
+                  <span className="text-zinc-400">Xem gần nhất</span>
+                  <span className="text-zinc-100 tabular-nums">
+                    {video.LastWatchedAt ? Intl.DateTimeFormat("vi-VN", formatDate).format(new Date(video.LastWatchedAt)) : "Chưa xem"}
                   </span>
                 </div>
               </div>

@@ -9,7 +9,12 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import VideoCard from "./components/VideoCard";
-import { InboxOutlined, ReloadOutlined } from "@ant-design/icons";
+import {
+  ClockCircleOutlined,
+  HeartFilled,
+  InboxOutlined,
+  ReloadOutlined,
+} from "@ant-design/icons";
 import { getDiskStatus } from "@/services/videos";
 
 type SearchProps = GetProps<typeof Input.Search>;
@@ -33,6 +38,7 @@ export default function Home() {
     [],
   );
   const [active, setActive] = useState<string | undefined>(undefined);
+  const [viewMode, setViewMode] = useState<"all" | "favorite" | "watched">("all");
   const [diskStatus, setDiskStatus] = useState<Record<string, boolean>>({});
   const [checkingDisks, setCheckingDisks] = useState<boolean>(false);
 
@@ -90,6 +96,8 @@ export default function Home() {
           order,
           disk,
           folder,
+          favoriteOnly: viewMode === "favorite",
+          watchedOnly: viewMode === "watched",
         },
       );
 
@@ -109,7 +117,7 @@ export default function Home() {
   useEffect(() => {
     getOptions();
     getVideoList();
-  }, [limit, skip, page, text, sort, order, disk, folder]);
+  }, [limit, skip, page, text, sort, order, disk, folder, viewMode]);
 
   useEffect(() => {
     const handleRefresh = () => {
@@ -119,7 +127,7 @@ export default function Home() {
     };
     window.addEventListener("videobook:refresh", handleRefresh);
     return () => window.removeEventListener("videobook:refresh", handleRefresh);
-  }, [limit, skip, page, text, sort, order, disk, folder]);
+  }, [limit, skip, page, text, sort, order, disk, folder, viewMode]);
 
   const onShowSizeChange = (current: number, size: number) => {
     setLimit(size);
@@ -169,6 +177,8 @@ export default function Home() {
     { value: "CreatedAt", label: "Ngày tạo" },
     { value: "Path", label: "Đường dẫn" },
     { value: "LastAccessTime", label: "Truy cập gần nhất" },
+    { value: "LastWatchedAt", label: "Xem gần nhất" },
+    { value: "WatchCount", label: "Lượt xem" },
     { value: "Duration", label: "Thời lượng" },
     { value: "Width", label: "Chiều rộng" },
     { value: "Height", label: "Chiều cao" },
@@ -307,6 +317,55 @@ export default function Home() {
               </button>
             </div>
           )}
+          <div className="flex items-center gap-1 pl-3 border-l border-zinc-800">
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("all");
+                setSkip(0);
+                setPage(1);
+              }}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                viewMode === "all"
+                  ? "bg-zinc-800 text-zinc-100 border-zinc-700"
+                  : "bg-transparent text-zinc-400 border-transparent hover:text-zinc-200"
+              }`}
+            >
+              Tất cả
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("favorite");
+                setSkip(0);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                viewMode === "favorite"
+                  ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                  : "bg-transparent text-zinc-400 border-transparent hover:text-zinc-200"
+              }`}
+            >
+              <HeartFilled className="text-[11px]" /> Yêu thích
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode("watched");
+                setSort("LastWatchedAt");
+                setOrder(-1);
+                setSkip(0);
+                setPage(1);
+              }}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
+                viewMode === "watched"
+                  ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                  : "bg-transparent text-zinc-400 border-transparent hover:text-zinc-200"
+              }`}
+            >
+              <ClockCircleOutlined className="text-[11px]" /> Đã xem
+            </button>
+          </div>
         </div>
         <Pagination
           current={page}
@@ -359,6 +418,18 @@ export default function Home() {
               onDeleted={(id) => {
                 setList((prev) => prev.filter((v) => v._id !== id));
                 setTotal((prev) => Math.max(0, prev - 1));
+              }}
+              onFavoriteChange={(id, fav) => {
+                if (viewMode === "favorite" && !fav) {
+                  setList((prev) => prev.filter((v) => v._id !== id));
+                  setTotal((prev) => Math.max(0, prev - 1));
+                } else {
+                  setList((prev) =>
+                    prev.map((v) =>
+                      v._id === id ? { ...v, Favorite: fav } : v,
+                    ),
+                  );
+                }
               }}
               key={t._id ?? i}
             />

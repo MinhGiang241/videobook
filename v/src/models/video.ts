@@ -43,6 +43,17 @@ const videoSchema = new mongoose.Schema({
   DirectoryName: {
     type: String,
   },
+  Favorite: {
+    type: Boolean,
+    default: false,
+  },
+  WatchCount: {
+    type: Number,
+    default: 0,
+  },
+  LastWatchedAt: {
+    type: String,
+  },
 });
 
 videoSchema.methods.getVideoList = function ({
@@ -54,6 +65,10 @@ videoSchema.methods.getVideoList = function ({
 }) {
   console.log(skip, limit);
 };
+
+if (process.env.NODE_ENV !== "production" && mongoose.models.Video) {
+  delete mongoose.models.Video;
+}
 
 const Video = mongoose.models.Video || mongoose.model("Video", videoSchema);
 export default Video;

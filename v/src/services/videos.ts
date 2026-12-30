@@ -28,3 +28,23 @@ export const exportVideos = async () => {
     error?: string;
   }>(`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/export`);
 };
+export const toggleFavorite = async (id: string, favorite?: boolean) => {
+  return await axios.post<{
+    success: boolean;
+    id?: string;
+    favorite?: boolean;
+    error?: string;
+  }>(`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/favorite`, {
+    id,
+    favorite,
+  });
+};
+export const recordWatch = async (id: string) => {
+  return await axios.post<{
+    success: boolean;
+    id?: string;
+    watchCount?: number;
+    lastWatchedAt?: string;
+    error?: string;
+  }>(`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/watch`, { id });
+};

@@ -21,6 +21,7 @@ const ACTION_OPTIONS = [
   { value: "DELETE", label: "Xóa video" },
   { value: "THUMB_UPDATE", label: "Cập nhật thumbnail" },
   { value: "EXPORT", label: "Export video.json" },
+  { value: "FAVORITE", label: "Yêu thích" },
 ];
 
 const LEVEL_OPTIONS = [

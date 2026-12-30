@@ -3,11 +3,16 @@ import { Video } from "@/interface/data";
 import { Button, Dropdown, Tooltip } from "antd";
 import Image from "next/image";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { openVideo } from "../../services/videos";
+import { openVideo, recordWatch, toggleFavorite } from "../../services/videos";
 import Link from "next/link";
 import { formatDuration } from "../../services/utils";
 import toast from "react-hot-toast";
-import { CopyOutlined, MoreOutlined } from "@ant-design/icons";
+import {
+  CopyOutlined,
+  HeartFilled,
+  HeartOutlined,
+  MoreOutlined,
+} from "@ant-design/icons";
 import EditVideoModal from "./EditVideoModal";
 import ImagePreviewModal from "./ImagePreviewModal";
 import DeleteVideoModal from "./DeleteVideoModal";
@@ -63,6 +68,7 @@ function VideoCard({
   thumbnailVersion,
   setThumbnailVersion,
   onDeleted,
+  onFavoriteChange,
   isOnline = true,
 }: {
   item: Video;
@@ -71,11 +77,41 @@ function VideoCard({
   thumbnailVersion?: number;
   setThumbnailVersion: any;
   onDeleted?: (id: string) => void;
+  onFavoriteChange?: (id: string, favorite: boolean) => void;
   isOnline?: boolean;
 }) {
   const [index, setIndex] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
+  const [isFavorite, setIsFavorite] = useState<boolean>(Boolean(item.Favorite));
+  const [togglingFav, setTogglingFav] = useState<boolean>(false);
   const [isHovering, setIsHovering] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsFavorite(Boolean(item.Favorite));
+  }, [item.Favorite]);
+
+  const handleToggleFavorite = async (e: React.MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!item._id || togglingFav) return;
+    const next = !isFavorite;
+    setIsFavorite(next);
+    setTogglingFav(true);
+    try {
+      const res = await toggleFavorite(item._id, next);
+      if (res.data?.success) {
+        onFavoriteChange?.(item._id, next);
+      } else {
+        setIsFavorite(!next);
+        toast.error(res.data?.error ?? "Không thể cập nhật yêu thích");
+      }
+    } catch {
+      setIsFavorite(!next);
+      toast.error("Không thể cập nhật yêu thích");
+    } finally {
+      setTogglingFav(false);
+    }
+  };
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
   const [activeSlide, setActiveSlide] = useState<number>(0);
 
@@ -200,6 +236,9 @@ function VideoCard({
     try {
       setPlaying(true);
       await openVideo(item.Path);
+      if (item._id) {
+        void recordWatch(item._id).catch(() => {});
+      }
     } catch {
       toast.error("Không thể mở video");
     } finally {
@@ -309,6 +348,19 @@ function VideoCard({
                 className="absolute inset-0 w-full h-full object-cover z-10 pointer-events-none transition-opacity duration-200"
               />
             )}
+            <button
+              type="button"
+              onClick={handleToggleFavorite}
+              aria-label={isFavorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
+              title={isFavorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
+              className="absolute top-2 right-2 z-20 w-7 h-7 rounded bg-black/65 hover:bg-black/80 border border-white/10 flex items-center justify-center cursor-pointer transition-colors"
+            >
+              {isFavorite ? (
+                <HeartFilled className="text-rose-500 text-sm" />
+              ) : (
+                <HeartOutlined className="text-zinc-200 text-sm" />
+              )}
+            </button>
             <div
               title={isOnline ? `Ổ ${item.Disk} online` : `Ổ ${item.Disk} offline`}
               className="absolute top-2 left-2 z-20 flex flex-col items-center gap-[3px] min-w-[22px] text-sm font-bold leading-none px-1.5 py-1 rounded bg-black/70 text-zinc-100 border border-white/10"

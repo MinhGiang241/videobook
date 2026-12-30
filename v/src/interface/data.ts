@@ -14,4 +14,7 @@ export interface Video {
   Duration?: number;
   Disk?: string;
   Folder?: string;
+  Favorite?: boolean;
+  WatchCount?: number;
+  LastWatchedAt?: string;
 }

@@ -11,6 +11,7 @@ export type LogAction =
   | "DELETE"
   | "THUMB_UPDATE"
   | "EXPORT"
+  | "FAVORITE"
   | "ERROR";
 
 export interface LogEntry {
