@@ -5,11 +5,36 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import axios from "axios";
-import { PlaySquareFilled, PlusOutlined } from "@ant-design/icons";
+import {
+  ExportOutlined,
+  PlaySquareFilled,
+  PlusOutlined,
+} from "@ant-design/icons";
 import AddVideoModal from "./AddVideoModal";
+import { exportVideos } from "@/services/videos";
 
 function Header() {
   const [addOpen, setAddOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    if (exporting) return;
+    try {
+      setExporting(true);
+      const res = await exportVideos();
+      if (res.data?.success) {
+        toast.success(
+          `Đã export ${res.data.count ?? 0} video vào video.json`,
+        );
+      } else {
+        toast.error(res.data?.error ?? "Export thất bại");
+      }
+    } catch {
+      toast.error("Không thể export video.json");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <>
@@ -30,6 +55,16 @@ function Header() {
               className="font-medium rounded-lg h-9 px-3.5 text-sm"
             >
               Add video
+            </Button>
+            <Button
+              icon={<ExportOutlined />}
+              loading={exporting}
+              disabled={exporting}
+              onClick={handleExport}
+              type="default"
+              className="bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 font-medium rounded-lg h-9 px-3.5 text-sm"
+            >
+              Export
             </Button>
             <Button
               onClick={async () => {

@@ -30,7 +30,7 @@ function BaseModal({
     <Modal
       style={{ padding: 0 }}
       centered={centered}
-      destroyOnClose
+      destroyOnHidden
       className={`rounded-xl overflow-hidden ${className ?? ""}`}
       onCancel={onCancel}
       footer={<div />}

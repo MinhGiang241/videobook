@@ -20,3 +20,11 @@ export const getDiskStatus = async () => {
     `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/disks`,
   );
 };
+export const exportVideos = async () => {
+  return await axios.post<{
+    success: boolean;
+    count?: number;
+    filePath?: string;
+    error?: string;
+  }>(`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/export`);
+};
