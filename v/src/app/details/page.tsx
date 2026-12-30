@@ -13,8 +13,9 @@ import { Button } from "antd";
 import { openVideo } from "../../services/videos";
 import { formatDuration } from "@/services/utils";
 import VideoPlayer from "../components/VideoPlayer";
+import ImagePreviewModal from "../components/ImagePreviewModal";
 import Link from "next/link";
-import { ArrowLeftOutlined, FolderOpenOutlined, PlaySquareOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, FolderOpenOutlined, PictureOutlined, PlaySquareOutlined } from "@ant-design/icons";
 
 function DetailsContent() {
   const search = useSearchParams();
@@ -22,7 +23,8 @@ function DetailsContent() {
   console.log("id", id);
 
   const [video, setVideo] = useState<Video | undefined>();
-  const [thumbnailVersion] = useState<number>(() => Date.now());
+  const [thumbnailVersion, setThumbnailVersion] = useState<number>(() => Date.now());
+  const [isThumbModalOpen, setIsThumbModalOpen] = useState<boolean>(false);
   const getDetailsVideo = async () => {
     try {
       const res: ResultResponseDetails = await axios.post(
@@ -92,17 +94,27 @@ function DetailsContent() {
               </div>
             </div>
 
-            <Button
-              onClick={() => {
-                openVideo(video.Path);
-              }}
-              type="primary"
-              size="large"
-              icon={<PlaySquareOutlined />}
-              className="bg-emerald-600 hover:bg-emerald-500 font-bold h-12 rounded-xl shadow-lg shadow-emerald-600/20 text-base"
-            >
-              Play Video trong ứng dụng
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                onClick={() => {
+                  openVideo(video.Path);
+                }}
+                type="primary"
+                size="large"
+                icon={<PlaySquareOutlined />}
+                className="flex-1 bg-emerald-600 hover:bg-emerald-500 font-bold h-12 rounded-xl shadow-lg shadow-emerald-600/20 text-base"
+              >
+                Play Video trong ứng dụng
+              </Button>
+              <Button
+                onClick={() => setIsThumbModalOpen(true)}
+                size="large"
+                icon={<PictureOutlined />}
+                className="bg-amber-600 hover:bg-amber-500 border-none text-white font-bold h-12 px-5 rounded-xl shadow-lg shadow-amber-600/20 text-base"
+              >
+                Chọn Thumbnail
+              </Button>
+            </div>
           </div>
 
           <div className="flex flex-col justify-between">
@@ -188,6 +200,17 @@ function DetailsContent() {
           />
         </div>
       </div>
+
+      {video && isThumbModalOpen && (
+        <ImagePreviewModal
+          video={video}
+          open={isThumbModalOpen}
+          setIndex={() => setIsThumbModalOpen(false)}
+          thumbnailVersion={thumbnailVersion}
+          setThumbnailVersion={setThumbnailVersion}
+          onCancel={() => setIsThumbModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
