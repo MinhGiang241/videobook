@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Modal } from "antd";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 export interface BaseModalProps {
   open: boolean;
@@ -26,19 +26,10 @@ function BaseModal({
   centered = true,
   offPadding,
 }: BaseModalProps) {
-  const [keyModal, setKeyModal] = useState<number>(Date.now());
-
-  useEffect(() => {
-    if (open) {
-      setKeyModal(Date.now());
-    }
-  }, [open]);
-
   return (
     <Modal
       style={{ padding: 0 }}
       centered={centered}
-      key={keyModal}
       destroyOnClose
       className={`rounded-xl overflow-hidden ${className ?? ""}`}
       onCancel={onCancel}

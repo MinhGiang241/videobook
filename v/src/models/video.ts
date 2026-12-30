@@ -40,6 +40,9 @@ const videoSchema = new mongoose.Schema({
   Folder: {
     type: String,
   },
+  DirectoryName: {
+    type: String,
+  },
 });
 
 videoSchema.methods.getVideoList = function ({

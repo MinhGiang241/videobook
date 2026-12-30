@@ -111,6 +111,16 @@ export default function Home() {
     getVideoList();
   }, [limit, skip, page, text, sort, order, disk, folder]);
 
+  useEffect(() => {
+    const handleRefresh = () => {
+      fetchDiskStatus();
+      getOptions();
+      getVideoList();
+    };
+    window.addEventListener("videobook:refresh", handleRefresh);
+    return () => window.removeEventListener("videobook:refresh", handleRefresh);
+  }, [limit, skip, page, text, sort, order, disk, folder]);
+
   const onShowSizeChange = (current: number, size: number) => {
     setLimit(size);
     setPage(1);
