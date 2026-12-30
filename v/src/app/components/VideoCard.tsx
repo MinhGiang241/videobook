@@ -61,7 +61,35 @@ function VideoCard({
       setPlaying(false);
     }
   };
+  const handleOpenFolder = async () => {
+    if (!isOnline) {
+      toast.error(`Ổ ${item.Disk} đang offline`);
+      return;
+    }
+    const dir =
+      item.DirectoryName ||
+      item.Path?.replace(/[\\/][^\\/]+$/, "");
+    if (!dir) {
+      toast.error("Không xác định được thư mục chứa file");
+      return;
+    }
+    try {
+      await openVideo(dir);
+    } catch {
+      toast.error("Không thể mở thư mục");
+    }
+  };
+
   const items = [
+    {
+      key: "openFolder",
+      label: (
+        <DropDownItem
+          text={"Mở thư mục"}
+          onClick={handleOpenFolder}
+        />
+      ),
+    },
     {
       key: "editName",
       label: (
