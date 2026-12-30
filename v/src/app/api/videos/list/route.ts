@@ -20,8 +20,14 @@ export async function POST(request: NextRequest) {
     const favoriteOnly = Boolean(reqBody["favoriteOnly"]);
     const watchedOnly = Boolean(reqBody["watchedOnly"]);
 
-    const a = {} as any;
-    a[sort] = order;
+    const sortOrder: 1 | -1 = order === 1 ? 1 : -1;
+    const sortObj: Record<string, 1 | -1> = {};
+    if (sort && sort !== "Random") {
+      sortObj[sort] = sortOrder;
+      if (sort !== "_id") {
+        sortObj._id = sortOrder;
+      }
+    }
     const sortPipeline =
       sort === "Random"
         ? {
@@ -30,7 +36,7 @@ export async function POST(request: NextRequest) {
             },
           }
         : {
-            $sort: a,
+            $sort: sortObj,
           };
 
     const pipeline =
