@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Video from "@/models/video";
+import { writeLog } from "@/services/logger";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 
@@ -19,9 +20,25 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(base64Data, "base64");
     await fs.writeFile(video.ThumbNail, buffer);
 
+    void writeLog({
+      level: "info",
+      action: "THUMB_UPDATE",
+      videoId: id?.toString(),
+      videoName: video.Name,
+      disk: video.Disk,
+      folder: video.Folder,
+      message: `Cập nhật thumbnail: ${video.Name}`,
+      meta: { thumbNail: video.ThumbNail },
+    });
+
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error(error.message);
+    void writeLog({
+      level: "error",
+      action: "THUMB_UPDATE",
+      message: `Lỗi cập nhật thumbnail: ${error.message}`,
+    });
     return NextResponse.json(
       { error: error.message, success: false },
       { status: 500 },

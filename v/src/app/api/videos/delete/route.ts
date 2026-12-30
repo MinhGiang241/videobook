@@ -1,5 +1,6 @@
 import { connect } from "@/database/dbConfig";
 import Video from "@/models/video";
+import { writeLog } from "@/services/logger";
 import fs from "fs/promises";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
@@ -58,6 +59,19 @@ export async function POST(request: NextRequest) {
 
     await Video.findByIdAndDelete(id);
 
+    void writeLog({
+      level: warnings.length > 0 ? "warn" : "info",
+      action: "DELETE",
+      videoId: id,
+      videoName: video.Name,
+      disk: video.Disk,
+      folder: video.Folder,
+      message: deleteFile
+        ? `Xóa video & file: ${video.Name}`
+        : `Gỡ video khỏi thư viện: ${video.Name}`,
+      meta: { deleteFile, fileDeleted, thumbnailDeleted, warnings },
+    });
+
     return NextResponse.json({
       success: true,
       id,
@@ -69,6 +83,11 @@ export async function POST(request: NextRequest) {
     const message =
       error instanceof Error ? error.message : "Không thể xóa video";
     console.error(message);
+    void writeLog({
+      level: "error",
+      action: "DELETE",
+      message: `Lỗi xóa video: ${message}`,
+    });
     return NextResponse.json(
       { error: message, success: false },
       { status: 500 },

@@ -1,5 +1,6 @@
 import { connect } from "@/database/dbConfig";
 import Video from "@/models/video";
+import { writeLog } from "@/services/logger";
 import { execFile } from "child_process";
 import { createWriteStream } from "fs";
 import fs from "fs/promises";
@@ -175,6 +176,17 @@ export async function POST(request: NextRequest) {
       LastAccessTime: stat.atime.toISOString(),
     });
 
+    void writeLog({
+      level: "info",
+      action: "ADD",
+      videoId: video._id?.toString(),
+      videoName: safeFileName,
+      disk,
+      folder,
+      message: `Thêm video mới: ${safeFileName}`,
+      meta: { size: stat.size, width, height, duration, path: targetPath },
+    });
+
     return NextResponse.json({ success: true, video });
   } catch (error: unknown) {
     // Cleanup partially written file on unexpected error
@@ -188,6 +200,11 @@ export async function POST(request: NextRequest) {
     const message =
       error instanceof Error ? error.message : "Không thể thêm video";
     console.error(message);
+    void writeLog({
+      level: "error",
+      action: "ADD",
+      message: `Lỗi thêm video: ${message}`,
+    });
     return NextResponse.json(
       { error: message, success: false },
       { status: 500 },

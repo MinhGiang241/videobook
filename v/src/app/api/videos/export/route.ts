@@ -1,5 +1,6 @@
 import { connect } from "@/database/dbConfig";
 import Video from "@/models/video";
+import { writeLog } from "@/services/logger";
 import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
@@ -18,6 +19,13 @@ export async function POST() {
     const outputPath = path.resolve(process.cwd(), "..", "video.json");
     await fs.writeFile(outputPath, JSON.stringify(videos, null, 2), "utf8");
 
+    void writeLog({
+      level: "info",
+      action: "EXPORT",
+      message: `Export ${videos.length} video vào video.json`,
+      meta: { count: videos.length, filePath: outputPath },
+    });
+
     return NextResponse.json({
       success: true,
       count: videos.length,
@@ -27,6 +35,11 @@ export async function POST() {
     const message =
       error instanceof Error ? error.message : "Không thể export video.json";
     console.error(message);
+    void writeLog({
+      level: "error",
+      action: "EXPORT",
+      message: `Lỗi export video.json: ${message}`,
+    });
     return NextResponse.json(
       { error: message, success: false },
       { status: 500 },

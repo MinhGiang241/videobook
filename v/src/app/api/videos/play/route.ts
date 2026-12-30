@@ -1,6 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Video from "@/models/video";
+import { writeLog } from "@/services/logger";
 import { exec } from "child_process";
+import fs from "fs";
+import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 // connect();
 
@@ -23,6 +26,22 @@ export async function POST(request: NextRequest) {
     }
     // In ra kết quả nếu thành công
     console.log(`Output: ${stdout}`);
+  });
+
+  const isFolder = (() => {
+    try {
+      return typeof filePath === "string" && fs.statSync(filePath).isDirectory();
+    } catch {
+      return false;
+    }
+  })();
+
+  void writeLog({
+    level: "info",
+    action: isFolder ? "OPEN_FOLDER" : "PLAY",
+    videoName: typeof filePath === "string" ? path.basename(filePath) : undefined,
+    message: isFolder ? `Mở thư mục: ${filePath}` : `Phát video: ${filePath}`,
+    meta: { path: filePath },
   });
 
   return NextResponse.json({ success: true });

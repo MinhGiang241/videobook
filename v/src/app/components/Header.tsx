@@ -7,6 +7,7 @@ import Link from "next/link";
 import axios from "axios";
 import {
   ExportOutlined,
+  FileTextOutlined,
   PlaySquareFilled,
   PlusOutlined,
 } from "@ant-design/icons";
@@ -66,6 +67,15 @@ function Header() {
             >
               Export
             </Button>
+            <Link href="/logs">
+              <Button
+                icon={<FileTextOutlined />}
+                type="default"
+                className="bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 font-medium rounded-lg h-9 px-3.5 text-sm"
+              >
+                Logs
+              </Button>
+            </Link>
             <Button
               onClick={async () => {
                 const data = await axios.get("/api/videos/play");
