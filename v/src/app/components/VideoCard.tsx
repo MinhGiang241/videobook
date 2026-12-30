@@ -41,6 +41,21 @@ function VideoCard({
   setThumbnailVersion: any;
 }) {
   const [index, setIndex] = useState<number>(0);
+  const [playing, setPlaying] = useState<boolean>(false);
+
+  const handlePlay = async (e: React.MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (playing) return;
+    try {
+      setPlaying(true);
+      await openVideo(item.Path);
+    } catch {
+      toast.error("Không thể mở video");
+    } finally {
+      setPlaying(false);
+    }
+  };
   const items = [
     {
       key: "editName",
@@ -94,8 +109,8 @@ function VideoCard({
               loading="lazy"
               fill
             />
-            <div className="absolute top-2 left-2 z-10 text-[11px] font-medium px-2 py-0.5 rounded bg-black/70 text-zinc-200 border border-white/10">
-              Ổ {item.Disk}
+            <div className="absolute top-2 left-2 z-10 text-sm font-bold leading-none px-2 py-1 rounded bg-black/70 text-zinc-100 border border-white/10">
+              {item.Disk}
             </div>
           </div>
 
@@ -137,11 +152,9 @@ function VideoCard({
               <div className="flex items-center gap-1.5">
                 <Button
                   type="primary"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    openVideo(item.Path);
-                  }}
+                  loading={playing}
+                  disabled={playing}
+                  onClick={handlePlay}
                   size="small"
                   className="font-medium h-7 px-2.5 rounded-md"
                 >

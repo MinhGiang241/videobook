@@ -117,8 +117,8 @@ function DetailsContent() {
                 }
                 alt={video.Name ?? "Video thumbnail"}
               />
-              <div className="absolute top-2.5 left-2.5 bg-black/75 text-zinc-200 border border-white/10 text-xs font-medium px-2.5 py-0.5 rounded">
-                Ổ {video.Disk}
+              <div className="absolute top-2.5 left-2.5 bg-black/75 text-zinc-100 border border-white/10 text-sm font-bold leading-none px-2.5 py-1 rounded">
+                {video.Disk}
               </div>
             </div>
 
