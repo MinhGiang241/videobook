@@ -11,12 +11,14 @@ import { formatDuration } from "@/services/utils";
 interface EditVideoProps extends BaseModalProps {
   video: Video;
   setIndex: any;
+  onUpdated?: (video: Video) => void;
 }
 export default function EditVideoModal({
   video,
   open,
   onCancel,
   setIndex,
+  onUpdated,
 }: EditVideoProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [info, setInfo] = useState<Video>(video);
@@ -50,8 +52,10 @@ export default function EditVideoModal({
       if (res.status != 200) {
         toast.error("Error");
       } else if (res.data?.success) {
-        setInfo(res.data?.video as Video);
+        const updated = res.data?.video as Video;
+        setInfo(updated);
         toast.success("Update thành công");
+        onUpdated?.(updated);
         onCancel();
       } else {
         toast.error(res.data?.error ?? "Có lỗi xảy ra");

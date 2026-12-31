@@ -21,10 +21,12 @@ import VideoPlayer from "../components/VideoPlayer";
 import ImagePreviewModal from "../components/ImagePreviewModal";
 import DeleteVideoModal from "../components/DeleteVideoModal";
 import AddSubtitleModal from "../components/AddSubtitleModal";
+import EditVideoModal from "../components/EditVideoModal";
 import Link from "next/link";
 import {
   ArrowLeftOutlined,
   DeleteOutlined,
+  EditOutlined,
   FileTextOutlined,
   FolderOpenOutlined,
   HeartFilled,
@@ -44,6 +46,7 @@ function DetailsContent() {
   const [thumbnailVersion, setThumbnailVersion] = useState<number>(() => Date.now());
   const [isThumbModalOpen, setIsThumbModalOpen] = useState<boolean>(false);
   const [isSubtitleModalOpen, setIsSubtitleModalOpen] = useState<boolean>(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [diskStatus, setDiskStatus] = useState<Record<string, boolean>>({});
   const getDetailsVideo = async () => {
@@ -163,94 +166,108 @@ function DetailsContent() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <Button
-                disabled={!isOnline}
-                onClick={async () => {
-                  await openVideo(video.Path);
-                  if (video._id) {
-                    recordWatch(video._id)
-                      .then((res) => {
-                        if (res.data?.success) {
-                          setVideo((prev) =>
-                            prev
-                              ? {
-                                  ...prev,
-                                  WatchCount: res.data.watchCount,
-                                  LastWatchedAt: res.data.lastWatchedAt,
-                                }
-                              : prev,
-                          );
-                        }
-                      })
-                      .catch(() => {});
-                  }
-                }}
-                type="primary"
-                size="large"
-                icon={<PlaySquareOutlined />}
-                className="flex-1 font-medium h-11 rounded-lg"
-              >
-                {isOnline ? "Phát trong ứng dụng" : `Ổ ${video.Disk} đang offline`}
-              </Button>
-              <Button
-                onClick={async () => {
-                  if (!video._id) return;
-                  const next = !video.Favorite;
-                  setVideo((prev) => (prev ? { ...prev, Favorite: next } : prev));
-                  try {
-                    const res = await toggleFavorite(video._id, next);
-                    if (!res.data?.success) {
-                      setVideo((prev) => (prev ? { ...prev, Favorite: !next } : prev));
-                      toast.error(res.data?.error ?? "Không thể cập nhật yêu thích");
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center gap-2.5">
+                <Button
+                  disabled={!isOnline}
+                  onClick={async () => {
+                    await openVideo(video.Path);
+                    if (video._id) {
+                      recordWatch(video._id)
+                        .then((res) => {
+                          if (res.data?.success) {
+                            setVideo((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    WatchCount: res.data.watchCount,
+                                    LastWatchedAt: res.data.lastWatchedAt,
+                                  }
+                                : prev,
+                            );
+                          }
+                        })
+                        .catch(() => {});
                     }
-                  } catch {
-                    setVideo((prev) => (prev ? { ...prev, Favorite: !next } : prev));
-                    toast.error("Không thể cập nhật yêu thích");
+                  }}
+                  type="primary"
+                  size="large"
+                  icon={<PlaySquareOutlined />}
+                  className="flex-1 min-w-0 font-medium h-11 rounded-lg"
+                >
+                  {isOnline ? "Phát trong ứng dụng" : `Ổ ${video.Disk} đang offline`}
+                </Button>
+                <Button
+                  onClick={async () => {
+                    if (!video._id) return;
+                    const next = !video.Favorite;
+                    setVideo((prev) => (prev ? { ...prev, Favorite: next } : prev));
+                    try {
+                      const res = await toggleFavorite(video._id, next);
+                      if (!res.data?.success) {
+                        setVideo((prev) => (prev ? { ...prev, Favorite: !next } : prev));
+                        toast.error(res.data?.error ?? "Không thể cập nhật yêu thích");
+                      }
+                    } catch {
+                      setVideo((prev) => (prev ? { ...prev, Favorite: !next } : prev));
+                      toast.error("Không thể cập nhật yêu thích");
+                    }
+                  }}
+                  size="large"
+                  icon={
+                    video.Favorite ? (
+                      <HeartFilled className="text-rose-500" />
+                    ) : (
+                      <HeartOutlined />
+                    )
                   }
-                }}
-                size="large"
-                icon={
-                  video.Favorite ? (
-                    <HeartFilled className="text-rose-500" />
-                  ) : (
-                    <HeartOutlined />
-                  )
-                }
-                aria-label={video.Favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
-                title={video.Favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
-                className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 h-11 px-3.5 rounded-lg"
-              />
-              <Button
-                onClick={() => setIsThumbModalOpen(true)}
-                size="large"
-                icon={<PictureOutlined />}
-                className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-4 rounded-lg"
-              >
-                Chọn thumbnail
-              </Button>
-              <Button
-                disabled={!isOnline}
-                onClick={() => setIsSubtitleModalOpen(true)}
-                size="large"
-                icon={<FileTextOutlined />}
-                title={
-                  isOnline
-                    ? "Thêm phụ đề (.srt)"
-                    : `Ổ ${video.Disk} đang offline`
-                }
-                className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-4 rounded-lg"
-              >
-                Phụ đề
-              </Button>
-              <Button
-                danger
-                onClick={() => setIsDeleteModalOpen(true)}
-                size="large"
-                icon={<DeleteOutlined />}
-                aria-label="Xóa video"
-                className="h-11 px-3.5 rounded-lg"
-              />
+                  aria-label={video.Favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
+                  title={video.Favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}
+                  className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 h-11 w-11 shrink-0 rounded-lg"
+                />
+                <Button
+                  danger
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  size="large"
+                  icon={<DeleteOutlined />}
+                  aria-label="Xóa video"
+                  title="Xóa video"
+                  className="h-11 w-11 shrink-0 rounded-lg"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <Button
+                  onClick={() => setIsEditModalOpen(true)}
+                  size="large"
+                  icon={<EditOutlined />}
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-3 rounded-lg"
+                >
+                  Sửa
+                </Button>
+                <Button
+                  onClick={() => setIsThumbModalOpen(true)}
+                  size="large"
+                  icon={<PictureOutlined />}
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-3 rounded-lg"
+                >
+                  Thumbnail
+                </Button>
+                <Button
+                  disabled={!isOnline}
+                  onClick={() => setIsSubtitleModalOpen(true)}
+                  size="large"
+                  icon={<FileTextOutlined />}
+                  title={
+                    isOnline
+                      ? "Thêm phụ đề (.srt)"
+                      : `Ổ ${video.Disk} đang offline`
+                  }
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-3 rounded-lg"
+                >
+                  Phụ đề
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -369,6 +386,16 @@ function DetailsContent() {
           thumbnailVersion={thumbnailVersion}
           setThumbnailVersion={setThumbnailVersion}
           onCancel={() => setIsThumbModalOpen(false)}
+        />
+      )}
+
+      {video && isEditModalOpen && (
+        <EditVideoModal
+          video={video}
+          open={isEditModalOpen}
+          setIndex={() => setIsEditModalOpen(false)}
+          onCancel={() => setIsEditModalOpen(false)}
+          onUpdated={(updated) => setVideo(updated)}
         />
       )}
 
