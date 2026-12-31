@@ -10,6 +10,7 @@ export type LogAction =
   | "EDIT"
   | "DELETE"
   | "THUMB_UPDATE"
+  | "SUBTITLE"
   | "EXPORT"
   | "FAVORITE"
   | "ERROR";

@@ -16,6 +16,7 @@ import {
 import EditVideoModal from "./EditVideoModal";
 import ImagePreviewModal from "./ImagePreviewModal";
 import DeleteVideoModal from "./DeleteVideoModal";
+import AddSubtitleModal from "./AddSubtitleModal";
 
 const PREVIEW_SEGMENTS = 6;
 const SLIDE_INTERVAL_MS = 1500;
@@ -304,6 +305,22 @@ function VideoCard({
       ),
     },
     {
+      key: "subtitle",
+      label: (
+        <DropDownItem
+          text={"Thêm phụ đề"}
+          onClick={() => {
+            if (!isOnline) {
+              toast.error(`Ổ ${item.Disk} đang offline`);
+              return;
+            }
+            setActive(item._id);
+            setIndex(4);
+          }}
+        />
+      ),
+    },
+    {
       key: "delete",
       label: (
         <DropDownItem
@@ -497,6 +514,16 @@ function VideoCard({
             setIndex(0);
             setActive(undefined);
             onDeleted?.(id);
+          }}
+        />
+      )}
+      {index === 4 && (
+        <AddSubtitleModal
+          video={item}
+          open={item._id === active}
+          onCancel={() => {
+            setIndex(0);
+            setActive(undefined);
           }}
         />
       )}

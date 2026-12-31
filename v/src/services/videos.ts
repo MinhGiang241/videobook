@@ -48,3 +48,15 @@ export const recordWatch = async (id: string) => {
     error?: string;
   }>(`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/watch`, { id });
 };
+export const addSubtitle = async (id: string, file: File) => {
+  const formData = new FormData();
+  formData.append("id", id);
+  formData.append("file", file);
+  return await axios.post<{
+    success: boolean;
+    fileName?: string;
+    targetPath?: string;
+    overwritten?: boolean;
+    error?: string;
+  }>(`${process.env.NEXT_PUBLIC_LOCAL}/api/videos/subtitle`, formData);
+};

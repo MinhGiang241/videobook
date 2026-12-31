@@ -20,10 +20,12 @@ import { formatDuration } from "@/services/utils";
 import VideoPlayer from "../components/VideoPlayer";
 import ImagePreviewModal from "../components/ImagePreviewModal";
 import DeleteVideoModal from "../components/DeleteVideoModal";
+import AddSubtitleModal from "../components/AddSubtitleModal";
 import Link from "next/link";
 import {
   ArrowLeftOutlined,
   DeleteOutlined,
+  FileTextOutlined,
   FolderOpenOutlined,
   HeartFilled,
   HeartOutlined,
@@ -41,6 +43,7 @@ function DetailsContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [thumbnailVersion, setThumbnailVersion] = useState<number>(() => Date.now());
   const [isThumbModalOpen, setIsThumbModalOpen] = useState<boolean>(false);
+  const [isSubtitleModalOpen, setIsSubtitleModalOpen] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [diskStatus, setDiskStatus] = useState<Record<string, boolean>>({});
   const getDetailsVideo = async () => {
@@ -227,6 +230,20 @@ function DetailsContent() {
                 Chọn thumbnail
               </Button>
               <Button
+                disabled={!isOnline}
+                onClick={() => setIsSubtitleModalOpen(true)}
+                size="large"
+                icon={<FileTextOutlined />}
+                title={
+                  isOnline
+                    ? "Thêm phụ đề (.srt)"
+                    : `Ổ ${video.Disk} đang offline`
+                }
+                className="bg-zinc-800 hover:bg-zinc-700 border-zinc-700 text-zinc-100 font-medium h-11 px-4 rounded-lg"
+              >
+                Phụ đề
+              </Button>
+              <Button
                 danger
                 onClick={() => setIsDeleteModalOpen(true)}
                 size="large"
@@ -352,6 +369,14 @@ function DetailsContent() {
           thumbnailVersion={thumbnailVersion}
           setThumbnailVersion={setThumbnailVersion}
           onCancel={() => setIsThumbModalOpen(false)}
+        />
+      )}
+
+      {video && isSubtitleModalOpen && (
+        <AddSubtitleModal
+          video={video}
+          open={isSubtitleModalOpen}
+          onCancel={() => setIsSubtitleModalOpen(false)}
         />
       )}
 
