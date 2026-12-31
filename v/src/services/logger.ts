@@ -165,3 +165,31 @@ export async function deleteLogDate(date: string): Promise<boolean> {
     throw err;
   }
 }
+
+export async function deleteLogs(options?: {
+  fromDate?: string;
+  toDate?: string;
+}): Promise<{ deletedCount: number; deletedDates: string[] }> {
+  const dates = await listLogDates();
+  const hasFrom = Boolean(options?.fromDate && DATE_RE.test(options.fromDate));
+  const hasTo = Boolean(options?.toDate && DATE_RE.test(options.toDate));
+
+  let targetDates: string[];
+  if (hasFrom || hasTo) {
+    const from = hasFrom ? options!.fromDate! : "0000-00-00";
+    const to = hasTo ? options!.toDate! : "9999-99-99";
+    targetDates = dates.filter((d) => d >= from && d <= to);
+  } else {
+    targetDates = dates;
+  }
+
+  const deletedDates: string[] = [];
+  for (const d of targetDates) {
+    const deleted = await deleteLogDate(d);
+    if (deleted) {
+      deletedDates.push(d);
+    }
+  }
+
+  return { deletedCount: deletedDates.length, deletedDates };
+}

@@ -1,5 +1,7 @@
-import { deleteLogDate, readLogs } from "@/services/logger";
+import { deleteLogs, readLogs } from "@/services/logger";
 import { NextRequest, NextResponse } from "next/server";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const dynamic = "force-dynamic";
 
@@ -43,16 +45,40 @@ export async function GET(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const date = request.nextUrl.searchParams.get("date") ?? "";
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const { searchParams } = request.nextUrl;
+    const fromDate = searchParams.get("fromDate")?.trim() || undefined;
+    const toDate = searchParams.get("toDate")?.trim() || undefined;
+
+    if (fromDate && !DATE_RE.test(fromDate)) {
       return NextResponse.json(
-        { error: "Ngày log không hợp lệ", success: false },
+        { error: "Ngày bắt đầu không hợp lệ", success: false },
+        { status: 400 },
+      );
+    }
+    if (toDate && !DATE_RE.test(toDate)) {
+      return NextResponse.json(
+        { error: "Ngày kết thúc không hợp lệ", success: false },
+        { status: 400 },
+      );
+    }
+    if (fromDate && toDate && fromDate > toDate) {
+      return NextResponse.json(
+        { error: "Khoảng ngày không hợp lệ", success: false },
         { status: 400 },
       );
     }
 
-    const deleted = await deleteLogDate(date);
-    return NextResponse.json({ success: true, deleted, date });
+    const { deletedCount, deletedDates } = await deleteLogs({
+      fromDate,
+      toDate,
+    });
+    return NextResponse.json({
+      success: true,
+      deletedCount,
+      deletedDates,
+      fromDate: fromDate ?? null,
+      toDate: toDate ?? null,
+    });
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : "Không thể xóa file log";

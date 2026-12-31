@@ -115,13 +115,21 @@ export default function LogsPage() {
     fetchLogs();
   }, [fetchLogs]);
 
-  const handleDeleteDate = async () => {
-    if (!date) return;
+  const handleDeleteLogs = async () => {
     try {
       setDeleting(true);
-      const res = await axios.delete("/api/logs", { params: { date } });
+      const params: Record<string, string> = {};
+      if (fromDate) params.fromDate = fromDate;
+      if (toDate) params.toDate = toDate;
+
+      const res = await axios.delete("/api/logs", { params });
       if (res.data?.success) {
-        toast.success(`Đã xóa log ngày ${date}`);
+        const count = res.data.deletedCount ?? 0;
+        if (fromDate || toDate) {
+          toast.success(`Đã xóa ${count} file log trong khoảng ngày đã chọn`);
+        } else {
+          toast.success(`Đã xóa tất cả log (${count} file)`);
+        }
         setDate("");
         setPage(1);
         await fetchLogs("", 1);
@@ -134,6 +142,17 @@ export default function LogsPage() {
       setDeleting(false);
     }
   };
+
+  const deleteConfirmTitle =
+    fromDate && toDate
+      ? fromDate === toDate
+        ? `Xóa file log ngày ${fromDate}?`
+        : `Xóa logs từ ${fromDate} đến ${toDate}?`
+      : fromDate
+        ? `Xóa logs từ ngày ${fromDate} trở đi?`
+        : toDate
+          ? `Xóa logs đến ngày ${toDate}?`
+          : "Xóa tất cả file log?";
 
   return (
     <div className="w-full max-w-[1200px] flex flex-col gap-5 py-6">
@@ -224,20 +243,24 @@ export default function LogsPage() {
           >
             Tải lại
           </Button>
-          {date && dates.includes(date) && (
+          {dates.length > 0 && (
             <Popconfirm
-              title={`Xóa file log ngày ${date}?`}
+              title={deleteConfirmTitle}
               okText="Xóa"
               cancelText="Hủy"
               okButtonProps={{ danger: true }}
-              onConfirm={handleDeleteDate}
+              onConfirm={handleDeleteLogs}
             >
               <Button
                 danger
                 icon={<DeleteOutlined />}
                 loading={deleting}
                 size="large"
-                aria-label="Xóa log ngày này"
+                aria-label={
+                  fromDate || toDate
+                    ? "Xóa logs trong khoảng ngày"
+                    : "Xóa tất cả logs"
+                }
               />
             </Popconfirm>
           )}
