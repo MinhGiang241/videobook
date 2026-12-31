@@ -41,14 +41,18 @@ export async function POST(request: NextRequest) {
 
     const pipeline =
       sort === "Random" ? [] : [{ $skip: skip }, { $limit: limit }];
-    const searchPipeline = text
+    const escapedText =
+      typeof text === "string" && text.trim()
+        ? text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        : "";
+    const searchPipeline = escapedText
       ? [
           {
             $match: {
               $expr: {
                 $regexMatch: {
                   input: "$Name",
-                  regex: text,
+                  regex: escapedText,
                   options: "i",
                 },
               },

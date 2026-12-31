@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Video from "@/models/video";
 import { writeLog } from "@/services/logger";
-import { exec } from "child_process";
+import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
@@ -12,47 +12,56 @@ export async function POST(request: NextRequest) {
   console.log("regbody", reqBody);
   const filePath = reqBody["url"];
 
+  if (typeof filePath !== "string" || !filePath.trim()) {
+    return NextResponse.json(
+      { error: "Đường dẫn không hợp lệ", success: false },
+      { status: 400 },
+    );
+  }
+
   const psScriptPath = "E:\\Video\\start.ps1";
-  const command = `powershell -ExecutionPolicy Bypass -File "${psScriptPath}" -Path "${filePath}"`;
 
   const isFolder = (() => {
     try {
-      return typeof filePath === "string" && fs.statSync(filePath).isDirectory();
+      return fs.statSync(filePath).isDirectory();
     } catch {
       return false;
     }
   })();
 
   const action = isFolder ? "OPEN_FOLDER" : "PLAY";
-  const videoName =
-    typeof filePath === "string" ? path.basename(filePath) : undefined;
+  const videoName = path.basename(filePath);
 
-  exec(command, (error, stdout, stderr) => {
-    if (stderr?.trim()) {
-      console.error(`PowerShell script error: ${stderr}`);
-      void writeLog({
-        level: "error",
-        action,
-        videoName,
-        message: `Lỗi PowerShell (start.ps1): ${stderr.trim()}`,
-        meta: { path: filePath },
-      });
-      return;
-    }
-    // start.ps1 ends with `exit 1` even on success, so only log unexpected codes
-    if (error && error.code !== 1) {
-      console.error(`Error executing PowerShell script: ${error.message}`);
-      void writeLog({
-        level: "error",
-        action,
-        videoName,
-        message: `Lỗi chạy start.ps1: ${error.message}`,
-        meta: { path: filePath, code: error.code },
-      });
-      return;
-    }
-    console.log(`Output: ${stdout}`);
-  });
+  execFile(
+    "powershell.exe",
+    ["-ExecutionPolicy", "Bypass", "-File", psScriptPath, "-Path", filePath],
+    (error, stdout, stderr) => {
+      if (stderr?.trim()) {
+        console.error(`PowerShell script error: ${stderr}`);
+        void writeLog({
+          level: "error",
+          action,
+          videoName,
+          message: `Lỗi PowerShell (start.ps1): ${stderr.trim()}`,
+          meta: { path: filePath },
+        });
+        return;
+      }
+      // start.ps1 ends with `exit 1` even on success, so only log unexpected codes
+      if (error && (error as NodeJS.ErrnoException & { code?: number }).code !== 1) {
+        console.error(`Error executing PowerShell script: ${error.message}`);
+        void writeLog({
+          level: "error",
+          action,
+          videoName,
+          message: `Lỗi chạy start.ps1: ${error.message}`,
+          meta: { path: filePath, code: error.code },
+        });
+        return;
+      }
+      console.log(`Output: ${stdout}`);
+    },
+  );
 
   void writeLog({
     level: "info",

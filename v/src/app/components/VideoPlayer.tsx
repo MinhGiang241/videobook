@@ -10,7 +10,9 @@ export default function VideoPlayer({ src }: { src: string }) {
     const video = videoRef.current;
     if (!video) return;
 
-    if (Hls.isSupported()) {
+    const isHls = /\.m3u8(\?|$)/i.test(src);
+
+    if (isHls && Hls.isSupported()) {
       const hls = new Hls({
         liveSyncDuration: 3,
         lowLatencyMode: true,
