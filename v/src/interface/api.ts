@@ -19,6 +19,7 @@ export interface ResultResponseList {
   data?: {
     list?: Video[];
     total?: number;
+    randomSeed?: string;
     success: boolean;
     error?: string;
   };

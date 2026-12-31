@@ -14,15 +14,21 @@ import {
   HeartFilled,
   InboxOutlined,
   ReloadOutlined,
+  SwapOutlined,
 } from "@ant-design/icons";
 import { getDiskStatus } from "@/services/videos";
 
 type SearchProps = GetProps<typeof Input.Search>;
 const { Search } = Input;
 
+function createRandomSeed() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export default function Home() {
   const [sort, setSort] = useState<string>("Random");
   const [order, setOrder] = useState<number>(-1);
+  const [randomSeed, setRandomSeed] = useState<string>(() => createRandomSeed());
   const [list, setList] = useState<Video[]>([]);
   const [skip, setSkip] = useState(0);
   const [limit, setLimit] = useState(12);
@@ -98,6 +104,7 @@ export default function Home() {
           folder,
           favoriteOnly: viewMode === "favorite",
           watchedOnly: viewMode === "watched",
+          randomSeed: sort === "Random" ? randomSeed : undefined,
         },
       );
 
@@ -117,17 +124,27 @@ export default function Home() {
   useEffect(() => {
     getOptions();
     getVideoList();
-  }, [limit, skip, page, text, sort, order, disk, folder, viewMode]);
+  }, [limit, skip, page, text, sort, order, disk, folder, viewMode, randomSeed]);
 
   useEffect(() => {
     const handleRefresh = () => {
       fetchDiskStatus();
       getOptions();
-      getVideoList();
+      if (sort === "Random") {
+        setRandomSeed(createRandomSeed());
+      } else {
+        getVideoList();
+      }
     };
     window.addEventListener("videobook:refresh", handleRefresh);
     return () => window.removeEventListener("videobook:refresh", handleRefresh);
-  }, [limit, skip, page, text, sort, order, disk, folder, viewMode]);
+  }, [limit, skip, page, text, sort, order, disk, folder, viewMode, randomSeed]);
+
+  const onReshuffle = () => {
+    setSkip(0);
+    setPage(1);
+    setRandomSeed(createRandomSeed());
+  };
 
   const onShowSizeChange = (current: number, size: number) => {
     setLimit(size);
@@ -144,12 +161,14 @@ export default function Home() {
     setText(value?.trim());
     setSkip(0);
     setPage(1);
+    if (sort === "Random") setRandomSeed(createRandomSeed());
   };
 
   const onSortChange = (value: any) => {
     setSort(value);
     setSkip(0);
     setPage(1);
+    if (value === "Random") setRandomSeed(createRandomSeed());
   };
 
   const onOrderChange = (value: any) => {
@@ -163,12 +182,14 @@ export default function Home() {
     setFolder("");
     setSkip(0);
     setPage(1);
+    if (sort === "Random") setRandomSeed(createRandomSeed());
   };
 
   const onFolderChange = (value: any) => {
     setFolder(value);
     setSkip(0);
     setPage(1);
+    if (sort === "Random") setRandomSeed(createRandomSeed());
   };
 
   const options = [
@@ -230,6 +251,18 @@ export default function Home() {
               size="large"
             />
           </div>
+
+          {sort === "Random" && (
+            <button
+              type="button"
+              onClick={onReshuffle}
+              title="Xáo trộn lại thứ tự ngẫu nhiên"
+              className="h-[40px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/90 bg-zinc-900 text-zinc-200 hover:border-emerald-500/60 hover:text-emerald-400 transition-colors text-sm font-medium cursor-pointer"
+            >
+              <SwapOutlined />
+              <span>Xáo lại</span>
+            </button>
+          )}
 
           <div className="flex flex-col gap-1.5 w-full sm:w-[150px]">
             <span className="text-xs text-zinc-400 font-medium">Thứ tự</span>
@@ -326,6 +359,7 @@ export default function Home() {
                 );
                 setSkip(0);
                 setPage(1);
+                if (sort === "Random") setRandomSeed(createRandomSeed());
               }}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                 viewMode === "favorite"
@@ -343,6 +377,8 @@ export default function Home() {
                   if (next === "watched") {
                     setSort("LastWatchedAt");
                     setOrder(-1);
+                  } else if (sort === "Random") {
+                    setRandomSeed(createRandomSeed());
                   }
                   return next;
                 });
