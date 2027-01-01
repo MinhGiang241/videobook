@@ -11,6 +11,7 @@ import {
   CopyOutlined,
   HeartFilled,
   HeartOutlined,
+  LoadingOutlined,
   MoreOutlined,
 } from "@ant-design/icons";
 import EditVideoModal from "./EditVideoModal";
@@ -114,6 +115,7 @@ function VideoCard({
   };
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
   const [activeSlide, setActiveSlide] = useState<number>(0);
+  const [isLoadingPreview, setIsLoadingPreview] = useState<boolean>(false);
 
   const slideTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -130,6 +132,7 @@ function VideoCard({
       abortRef.current = null;
     }
     setIsHovering(false);
+    setIsLoadingPreview(false);
     setActiveSlide(0);
   }, []);
 
@@ -168,71 +171,78 @@ function VideoCard({
     const controller = new AbortController();
     abortRef.current = controller;
     const loaded: string[] = [];
+    setIsLoadingPreview(true);
 
-    for (let i = 0; i < timestamps.length; i++) {
-      if (controller.signal.aborted || !previewActiveRef.current) return;
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/image`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: videoId,
-              value: timestamps[i],
-              width: 480,
-              quality: 6,
-            }),
-            signal: controller.signal,
-          },
-        );
-        if (!res.ok || controller.signal.aborted || !previewActiveRef.current) {
+    try {
+      for (let i = 0; i < timestamps.length; i++) {
+        if (controller.signal.aborted || !previewActiveRef.current) return;
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_LOCAL}/api/videos/image`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: videoId,
+                value: timestamps[i],
+                width: 480,
+                quality: 6,
+              }),
+              signal: controller.signal,
+            },
+          );
+          if (!res.ok || controller.signal.aborted || !previewActiveRef.current) {
+            return;
+          }
+          const json = await res.json();
+          if (
+            !json?.success ||
+            !json?.data ||
+            controller.signal.aborted ||
+            !previewActiveRef.current
+          ) {
+            continue;
+          }
+          loaded.push(json.data as string);
+          setPreviewFrames([...loaded]);
+          setActiveSlide(loaded.length);
+
+          // Wait the full display interval AFTER this frame finishes loading
+          await new Promise<void>((resolve) => {
+            const t = setTimeout(resolve, SLIDE_INTERVAL_MS);
+            controller.signal.addEventListener(
+              "abort",
+              () => {
+                clearTimeout(t);
+                resolve();
+              },
+              { once: true },
+            );
+          });
+        } catch {
           return;
         }
-        const json = await res.json();
-        if (
-          !json?.success ||
-          !json?.data ||
-          controller.signal.aborted ||
-          !previewActiveRef.current
-        ) {
-          continue;
-        }
-        loaded.push(json.data as string);
-        setPreviewFrames([...loaded]);
-        setActiveSlide(loaded.length);
+      }
 
-        // Wait the full display interval AFTER this frame finishes loading
-        await new Promise<void>((resolve) => {
-          const t = setTimeout(resolve, SLIDE_INTERVAL_MS);
-          controller.signal.addEventListener(
-            "abort",
-            () => {
-              clearTimeout(t);
-              resolve();
-            },
-            { once: true },
-          );
-        });
-      } catch {
+      if (
+        controller.signal.aborted ||
+        !previewActiveRef.current ||
+        loaded.length === 0
+      ) {
         return;
       }
-    }
 
-    if (
-      controller.signal.aborted ||
-      !previewActiveRef.current ||
-      loaded.length === 0
-    ) {
-      return;
-    }
+      if (loaded.length === PREVIEW_SEGMENTS) {
+        setPreviewCacheEntry(videoId, loaded);
+      }
 
-    if (loaded.length === PREVIEW_SEGMENTS) {
-      setPreviewCacheEntry(videoId, loaded);
+      setActiveSlide(0);
+      startCycling(loaded.length + 1);
+    } finally {
+      if (abortRef.current === controller) {
+        setIsLoadingPreview(false);
+      }
     }
-
-    setActiveSlide(0);
-    startCycling(loaded.length + 1);
   };
 
   const handlePlay = async (e: React.MouseEvent<HTMLElement>) => {
@@ -394,6 +404,16 @@ function VideoCard({
                 }`}
               />
             </div>
+            {isLoadingPreview && previewFrames.length === 0 && (
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/40 pointer-events-none">
+                <LoadingOutlined className="text-white text-2xl" spin />
+              </div>
+            )}
+            {isLoadingPreview && previewFrames.length > 0 && (
+              <div className="absolute bottom-2 left-2 z-20 w-6 h-6 rounded bg-black/75 border border-white/10 flex items-center justify-center pointer-events-none">
+                <LoadingOutlined className="text-zinc-100 text-xs" spin />
+              </div>
+            )}
             {isHovering && previewFrames.length > 0 && (
               <div className="absolute bottom-0 left-0 right-0 z-20 flex gap-0.5 px-1 pb-0.5 pointer-events-none">
                 {Array.from({ length: PREVIEW_SEGMENTS + 1 }).map((_, idx) => (
